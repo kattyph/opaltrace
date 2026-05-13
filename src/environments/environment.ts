@@ -1,0 +1,35 @@
+export const environment = {
+  production: true,
+  platformProviderApiBaseUrl: 'http://localhost:8080/api/v1',
+
+  // Learning Center
+  platformProviderCategoriesEndpointPath: '/categories',
+  platformProviderCoursesEndpointPath: '/courses',
+  platformProviderSignInEndpointPath: '/authentication/sign-in',
+  platformProviderSignUpEndpointPath: '/authentication/sign-up',
+
+  // OpalTrace — Mineral Extraction
+  platformProviderBatchesEndpointPath: '/batches',
+  platformProviderAlertsEndpointPath: '/alerts',
+
+  // OpalTrace — Custody Chain
+  platformProviderLocationUpdatesEndpointPath: '/locationUpdates',
+
+  // OpalTrace — Refinery Processing
+  platformProviderRefineryBatchesEndpointPath: '/refineryBatches',
+  platformProviderSublotsEndpointPath: '/sublots',
+  platformProviderShrinkageRecordsEndpointPath: '/shrinkageRecords',
+
+  // OpalTrace — Jewelry Inventory
+  platformProviderJewelryProductsEndpointPath: '/jewelryProducts',
+  platformProviderCertificatesEndpointPath: '/certificates',
+
+  // OpalTrace — Consumer Experience
+  platformProviderVerificationEventsEndpointPath: '/verificationEvents',
+
+  // OpalTrace — Subscriptions
+  platformProviderSubscriptionsEndpointPath: '/subscriptions',
+  platformProviderBillingRecordsEndpointPath: '/billingRecords',
+
+  logoProviderApiBaseUrl: 'https://img.logo.dev.com/'
+};

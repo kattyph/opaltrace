@@ -1,0 +1,846 @@
+## ÉPICAS Y USER STORIES
+ 
+---
+ 
+### EP01 — Extracción Minera y Trazabilidad IoT
+ 
+*Como empresa del sector minería, quiero gestionar el registro inicial de lotes de mineral en origen, soportando la captura de datos con validación geográfica y sincronización en zonas con conectividad limitada.*
+ 
+**BC:** Mineral Extraction & Offline Ops · **Plan mínimo:** Gold
+ 
+---
+ 
+#### US01 — Registro de lote con validación de origen
+ 
+**Como supervisor minero**, quiero registrar un lote de extracción con validación automática de origen geográfico y tipo de mineral, para garantizar que solo ingresen al sistema lotes con procedencia verificable y se dispare el evento `MineralExtracted`.
+ 
+**Escenario 1: Registro exitoso con origen verificado.**
+ 
+**Dado que** el supervisor minero accede al formulario de registro de lote,
+**Cuando** el supervisor minero ingresa los parámetros del lote (peso en kg, tipo de mineral, coordenadas GPS capturadas automáticamente) y las coordenadas corresponden a una zona de extracción autorizada en el registro de áreas permitidas,
+**Entonces** el sistema genera un ID único con formato OT-YYYY-NNNN, establece el estado inicial como "En Origen", registra el evento `MineralExtracted` en el ledger blockchain con timestamp inmutable y retorna el comprobante del registro al supervisor.
+ 
+**Escenario 2: Rechazo por origen no autorizado.**
+ 
+**Dado que** el supervisor minero intenta registrar un lote desde una ubicación geográfica,
+**Cuando** el supervisor minero envía el formulario y las coordenadas GPS capturadas no corresponden a ninguna zona de extracción autorizada en un radio de tolerancia de 500 metros,
+**Entonces** el sistema bloquea el registro, notifica el motivo específico ("Origen fuera de zona autorizada - Coordenadas: [lat, lon]") y no genera ID de lote ni evento en blockchain.
+ 
+**Escenario 3: Rechazo por datos de integridad inválidos.**
+ 
+**Dado que** el supervisor minero ingresa los datos del lote en el formulario,
+**Cuando** el supervisor minero declara un peso negativo, cero o superior al límite máximo permitido para el tipo de mineral declarado (ej: >1000 kg para oro),
+**Entonces** el sistema anula la transacción, marca el campo de peso como inválido e indica el rango esperado para el tipo de mineral seleccionado.
+ 
+**Escenario 4: Registro del evento en blockchain inmutable.**
+ 
+**Dado que** el supervisor minero completa exitosamente el registro de un lote válido,
+**Cuando** el sistema genera el evento `MineralExtracted`,
+**Entonces** el sistema registra el evento en el ledger blockchain distribuido con los siguientes datos inmutables: `batchId`, `mineralType`, `weight`, `gpsCoordinates`, `timestamp`, `supervisorId`, `miningCompanyId` y retorna el hash de transacción como comprobante verificable.
+ 
+---
+ 
+#### US02 — Ingreso de datos offline con integridad garantizada
+ 
+**Como supervisor minero** en zonas sin conectividad, quiero registrar lotes y operaciones localmente con garantía de que no se perderá ni alterará ningún dato, para mantener la cadena de trazabilidad íntegra independientemente de la conexión.
+ 
+**Escenario 1: Persistencia local sin pérdida de datos.**
+ 
+**Dado que** el supervisor minero no tiene conexión a internet activa,
+**Cuando** el supervisor minero registra un lote u operación de trazabilidad,
+**Entonces** el sistema almacena la transacción en una cola local persistente (IndexedDB) con timestamp sellado y firma digital local, impidiendo modificaciones posteriores antes de la sincronización y mostrando un indicador visual de "Pendiente de sincronización".
+ 
+**Escenario 2: Preservación ante cierre de sesión o aplicación.**
+ 
+**Dado que** el supervisor minero tiene uno o más registros pendientes de sincronización en cola local,
+**Cuando** el supervisor minero cierra la sesión o la aplicación se detiene inesperadamente,
+**Entonces** el sistema mantiene la cola local intacta en almacenamiento persistente y la restaura automáticamente al próximo inicio de sesión del mismo usuario.
+ 
+**Escenario 3: Indicador de estado offline y contador de cola.**
+ 
+**Dado que** el supervisor minero trabaja en modo offline,
+**Cuando** el supervisor minero accede al módulo de registro de lotes,
+**Entonces** el sistema muestra un indicador visual claro de "Modo Offline" y presenta el número exacto de registros en cola pendientes de sincronización (ej: "3 lotes pendientes de sincronización").
+ 
+---
+ 
+#### US03 — Sincronización automática con resolución de conflictos
+ 
+**Como supervisor minero**, quiero que los registros generados offline se sincronicen automáticamente al recuperar conexión, preservando el orden cronológico y descartando duplicados, para garantizar que la trazabilidad del servidor refleje fielmente las operaciones de campo.
+ 
+**Escenario 1: Sincronización transparente al recuperar conexión.**
+ 
+**Dado que** el supervisor minero tiene registros pendientes en cola local y recupera conectividad a internet,
+**Cuando** el sistema detecta que la conexión está disponible nuevamente,
+**Entonces** el sistema ejecuta la transferencia automática de todos los registros en cola al servidor, respetando estrictamente el orden de timestamp de cada registro, registra el evento `BatchSynced` en el historial y muestra una notificación de sincronización exitosa.
+ 
+**Escenario 2: Descarte de duplicados por ID o timestamp.**
+ 
+**Dado que** el supervisor minero envía los registros de la cola offline al servidor,
+**Cuando** el sistema detecta transacciones con el mismo `batchId` o timestamp exactamente idéntico ya existentes en el servidor,
+**Entonces** el sistema descarta automáticamente los registros duplicados, registra en el log del sistema cuáles fueron ignorados con sus IDs y muestra al supervisor solo los registros sincronizados exitosamente, sin afectar la integridad de la trazabilidad.
+ 
+**Escenario 3: Fallo parcial de sincronización y recuperación.**
+ 
+**Dado que** la sincronización de cola offline está en curso,
+**Cuando** el supervisor minero pierde la conexión antes de completar la transferencia de todos los registros,
+**Entonces** el sistema mantiene en cola local únicamente los registros no confirmados por el servidor, marca los ya sincronizados como completados y retoma automáticamente desde el punto de interrupción cuando recupera señal nuevamente.
+ 
+---
+ 
+#### US04 — Reporte de anomalías con bloqueo automático de lote
+ 
+**Como supervisor minero**, quiero reportar una anomalía en un lote para que el sistema bloquee automáticamente cualquier cambio de estado del lote afectado, evitando que material comprometido avance en la cadena de trazabilidad.
+ 
+**Escenario 1: Bloqueo automático al reportar anomalía.**
+ 
+**Dado que** el supervisor minero detecta una discrepancia física en un lote (peso incorrecto, contaminación, sellado violado),
+**Cuando** el supervisor minero emite el reporte de anomalía ingresando descripción del problema, categoría de anomalía y evidencia fotográfica,
+**Entonces** el sistema bloquea inmediatamente el lote impidiendo cualquier transición de estado, establece el campo `isBlocked` en `true`, registra el evento `AnomalyDetected` en blockchain con los detalles reportados y marca el lote visualmente con estado "Bloqueado por Anomalía".
+ 
+**Escenario 2: Notificación automática a actores relevantes.**
+ 
+**Dado que** un lote queda bloqueado por una anomalía reportada,
+**Cuando** el sistema registra el evento `AnomalyDetected` en el ledger,
+**Entonces** el sistema envía notificaciones automáticas mediante correo electrónico y notificación push a los actores que han registrado eventos de trazabilidad en ese lote (supervisor minero responsable si aplica).
+ 
+---
+ 
+#### US05 — Detección automática de anomalías en trazabilidad
+ 
+**Como supervisor minero**, quiero que el sistema detecte automáticamente inconsistencias en los eventos de trazabilidad de los lotes bajo mi responsabilidad, para ser alertado antes de que material comprometido avance en la cadena de suministro.
+ 
+**Escenario 1: Detección de discrepancia de peso entre etapas.**
+ 
+**Dado que** un lote fue registrado con un peso específico en la etapa de origen,
+**Cuando** el sistema registra un evento de recepción en refinería y el peso declarado difiere en más del margen de tolerancia definido (2% para minerales preciosos),
+**Entonces** el sistema genera automáticamente una alerta de anomalía de tipo `"WeightDiscrepancy"`, bloquea el lote estableciendo `isBlocked` en `true`, registra el evento `AnomalyDetected` con los pesos comparados y notifica al supervisor minero y al administrador responsable.
+ 
+**Escenario 2: Detección de salto de etapa en el flujo de estados.**
+ 
+**Dado que** el sistema registra los eventos de un lote y valida la secuencia de estados esperada (En Origen → En Tránsito → En Planta → Certificado),
+**Cuando** el sistema detecta que un lote intenta pasar directamente de "En Origen" a "En Planta" sin haber registrado el estado "En Tránsito",
+**Entonces** el sistema bloquea la transición de estado, registra el evento `AnomalyDetected` de tipo `"StateSkipped"`, marca las etapas faltantes y notifica al responsable de la etapa omitida y al supervisor del origen.
+ 
+**Escenario 3: Alerta por tiempo excesivo sin actualización de ubicación.**
+ 
+**Dado que** un lote está en estado "En Tránsito" desde una ubicación A hacia una ubicación B,
+**Cuando** el sistema detecta que el lote supera el tiempo máximo definido para esa ruta específica (calculado por distancia / velocidad promedio + 20% de margen) sin registrar una nueva actualización de ubicación GPS,
+**Entonces** el sistema genera una alerta de monitoreo de tipo `"DelayedTransport"`, la registra en el historial del lote y envía notificación al supervisor minero responsable con los datos de última ubicación conocida.
+ 
+---
+ 
+#### US06 — Generación de QR vinculado a trazabilidad completa
+ 
+**Como supervisor minero**, quiero generar un código QR que garantice la autenticidad del lote, de modo que cualquier escaneo posterior permita verificar la cadena de trazabilidad completa e inmutable.
+ 
+**Escenario 1: QR generado solo para lotes con trazabilidad íntegra.**
+ 
+**Dado que** el supervisor minero solicita generar el código QR de un lote,
+**Cuando** el supervisor minero envía la petición y el lote cumple los requisitos,
+**Entonces** el sistema genera un código QR único con firma digital criptográfica vinculada al `batchId` y su historial completo de eventos blockchain, almacena el QR en formato PNG y retorna la imagen descargable al supervisor.
+ 
+**Escenario 2: Rechazo para lotes con trazabilidad incompleta o bloqueados.**
+ 
+**Dado que** el supervisor minero solicita generar el código QR de un lote,
+**Cuando** el supervisor minero envía la petición y el lote tiene campos de origen incompletos, `isBlocked` en `true` o una anomalía no resuelta,
+**Entonces** el sistema rechaza la generación del QR retornando HTTP 422 Unprocessable Entity e indica específicamente los requisitos faltantes ("El lote está bloqueado por anomalía activa" o "Faltan campos obligatorios: mineralType").
+ 
+---
+ 
+### EP02 — Cadena de Custodia y Logística
+ 
+*Como empresa del sector minería, quiero controlar la cadena de custodia durante el transporte de lotes para que la responsabilidad quede registrada con exactitud en cada transferencia y los lotes no puedan avanzar si tienen anomalías activas.*
+ 
+**BC:** Custody Chain & Logistics · **Plan mínimo:** Gold
+ 
+---
+
+#### US07 — Transferencia de custodia con registro de estado *(actualizado)*
+ 
+**Como supervisor minero**, quiero asumir formalmente la custodia de un lote verificando su estado e integridad, para que la cadena de responsabilidad quede registrada desde el momento de la transferencia y se dispare el evento `TransportStarted`.
+ 
+**Escenario 1: Transición de estado al aceptar custodia con validación previa.**
+ 
+**Dado que** el supervisor minero escanea el código QR de un lote que se encuentra en estado "En Origen" y sin bloqueos activos,
+**Cuando** el supervisor minero confirma la aceptación de custodia del lote,
+**Entonces** el sistema registra el evento `TransportStarted` en blockchain con timestamp y `supervisorId`, actualiza el estado del lote a "En Tránsito", captura y registra las coordenadas GPS del punto exacto de recepción como `primeraUbicaciónTransporte` y asigna formalmente la responsabilidad del lote al supervisor en el campo `custodyHolder`.
+ 
+**Escenario 2: Rechazo de lote bloqueado o en estado incorrecto.**
+ 
+**Dado que** el supervisor minero intenta asumir la custodia de un lote,
+**Cuando** el supervisor minero escanea el QR y el lote tiene `isBlocked` en `true` debido a una anomalía activa o no se encuentra en estado "En Origen",
+**Entonces** el sistema rechaza la transferencia de custodia retornando un mensaje claro ("Lote bloqueado por anomalía: [descripción]" o "Estado actual: [estado] - Se requiere estado: En Origen") y no permite la transición de estado ni el registro del evento `TransportStarted`.
+ 
+**Escenario 3: Alternativa de ingreso manual sin cámara.**
+ 
+**Dado que** el supervisor minero necesita asumir custodia pero la cámara del dispositivo móvil no está disponible o falla,
+**Cuando** el supervisor minero ingresa manualmente el ID del lote en formato OT-YYYY-NNNN,
+**Entonces** el sistema valida el formato del ID, recupera el lote de la base de datos y permite completar la transferencia de custodia con el mismo proceso de validación y registro de evento que el flujo de escaneo QR.
+ 
+---
+ 
+#### US08 — Actualización de ubicación en tránsito *(actualizado)*
+ 
+**Como supervisor minero**, quiero registrar actualizaciones de ubicación GPS durante el transporte de un lote, para que el sistema pueda verificar continuidad de custodia y detectar desvíos o tiempos excesivos sin reporte.
+ 
+**Escenario 1: Registro exitoso de ubicación en tránsito.**
+ 
+**Dado que** el supervisor minero tiene un lote bajo su custodia en estado "En Tránsito",
+**Cuando** el supervisor minero registra una actualización de ubicación capturando las coordenadas GPS actuales y timestamp automático,
+**Entonces** el sistema valida que el lote está asignado al supervisor, agrega el nuevo punto geográfico al array de ubicaciones del `TraceabilityRecord`, registra el evento `LocationUpdated` en el historial y actualiza el campo `lastLocationUpdate` con el timestamp actual.
+ 
+**Escenario 2: Alerta por ausencia de actualización en tiempo máximo.**
+ 
+**Dado que** un lote está en estado "En Tránsito" con una ruta definida de origen A a destino B,
+**Cuando** el sistema detecta que el tiempo transcurrido desde el último `LocationUpdated` supera el tiempo máximo calculado para esa ruta sin nueva actualización de ubicación,
+**Entonces** el sistema genera automáticamente una alerta de tipo `"TransportDelayAlert"`, la registra en el sistema de alertas con prioridad media y envía notificación push y correo electrónico al supervisor minero responsable indicando la última ubicación conocida y el tiempo de retraso.
+ 
+**Escenario 3: Rechazo de actualización para lote no asignado.**
+ 
+**Dado que** el supervisor minero intenta registrar una actualización de ubicación GPS,
+**Cuando** el supervisor minero envía la petición y el lote no está asignado a ese supervisor en el campo `custodyHolder` o no se encuentra en estado "En Tránsito",
+**Entonces** el sistema rechaza la actualización retornando HTTP 403 Forbidden con el motivo específico ("El lote no está asignado a este supervisor" o "El lote no está en estado En Tránsito").
+ 
+---
+ 
+### EP03 — Procesamiento en Refinería
+ 
+*Como empresa del sector minería, quiero controlar la recepción y procesamiento de lotes en refinería, incluyendo la división de lotes con herencia completa de trazabilidad, para garantizar que ningún sublote pierda su cadena de autenticidad durante el procesamiento.*
+ 
+**BC:** Refinery Processing · **Plan mínimo:** Platinum 
+ 
+---
+
+#### US09 — Recepción en refinería con habilitación de procesamiento *(actualizado)*
+ 
+**Como supervisor minero** con plan Platinum, quiero confirmar la recepción de un lote verificando que su trazabilidad esté íntegra, para que el sistema habilite el procesamiento solo cuando la cadena de custodia es válida y se registre el evento `BatchReceived`.
+ 
+**Escenario 1: Recepción exitosa y habilitación de procesamiento.**
+ 
+**Dado que** el supervisor minero escanea el código QR de un lote que se encuentra en estado "En Tránsito",
+**Cuando** el supervisor minero confirma la recepción del lote y el sistema valida que la cadena de custodia está completa (eventos `MineralExtracted` → `TransportStarted` registrados sin gaps de tiempo sospechosos),
+**Entonces** el sistema registra el evento `BatchReceived` en blockchain con timestamp y `refineryId`, actualiza el estado del lote a "En Planta", transfiere la custodia al supervisor receptor en el campo `custodyHolder` y habilita las operaciones de procesamiento y división para ese lote específico.
+ 
+**Escenario 2: Bloqueo por discrepancia de trazabilidad o anomalía activa.**
+ 
+**Dado que** el supervisor minero intenta confirmar la recepción de un lote,
+**Cuando** el supervisor minero escanea el QR y el sistema detecta que el lote tiene `isBlocked` en `true` por una anomalía activa o la cadena de custodia tiene inconsistencias (falta el evento `TransportStarted`, discrepancia de peso mayor al 2%),
+**Entonces** el sistema bloquea la recepción retornando HTTP 422 Unprocessable Entity, indica el motivo específico de rechazo ("Anomalía activa: [tipo] - [descripción]" o "Discrepancia de peso: registrado [X]kg vs recibido [Y]kg"), notifica automáticamente al supervisor minero responsable del lote origen y no permite la transición de estado a "En Planta".
+ 
+**Escenario 3: Integridad de herencia para procesamiento posterior.**
+ 
+**Dado que** el supervisor minero confirma la recepción exitosa y el lote queda en estado "En Planta",
+**Cuando** el sistema registra el evento `BatchReceived` en blockchain,
+**Entonces** el sistema preserva de forma inmutable toda la trazabilidad previa del lote (evento `MineralExtracted` con coordenadas GPS de origen, eventos `LocationUpdated` durante transporte, evento `TransportStarted` con datos del supervisor custodio) como parte del historial heredable del lote, sin permitir modificaciones posteriores.
+ 
+---
+ 
+#### US10 — División de lotes con herencia de trazabilidad *(actualizado)*
+ 
+**Como supervisor minero** con plan Platinum, quiero dividir un lote en sublotes asegurando que la trazabilidad completa del lote origen se transfiera a cada sublote, para que el rastro de autenticidad nunca se pierda durante el procesamiento y se registre el evento `BatchDivided`.
+ 
+**Escenario 1: Herencia completa de trazabilidad en sublotes creados.**
+ 
+**Dado que** el supervisor minero procesa un lote en estado "En Planta" sin bloqueos activos,
+**Cuando** el supervisor minero solicita la división del lote especificando el número de sublotes a crear y los pesos individuales de cada uno,
+**Entonces** el sistema genera registros hijos con IDs únicos en formato OT-YYYY-NNNN-S1, OT-YYYY-NNNN-S2, etc., copia todo el historial de eventos del lote padre (`MineralExtracted`, `TransportStarted`, `LocationUpdated`, `BatchReceived`) a cada sublote, establece la relación padre-hijo de forma inmutable en el campo `parentBatchId` de cada sublote, registra el evento `ChildBatchCreated` para cada sublote en blockchain con referencia al `batchId` padre y asigna el estado "En Planta" a todos los sublotes generados.
+ 
+**Escenario 2: Validación de conservación de masa.**
+ 
+**Dado que** el supervisor minero ingresa los pesos de los sublotes a generar en el formulario de división,
+**Cuando** el supervisor minero envía la petición y el sistema calcula que la suma de los pesos declarados de los sublotes supera el peso original del lote padre registrado en el campo `weight`,
+**Entonces** el sistema bloquea la operación de división retornando HTTP 400 Bad Request, indica la discrepancia específica ("Suma de sublotes: [X]kg supera peso del lote padre: [Y]kg - Discrepancia: [Z]kg") y no permite la creación de ningún sublote ni el registro del evento `BatchDivided`.
+ 
+**Escenario 3: Trazabilidad íntegra verificable en cada sublote generado.**
+ 
+**Dado que** un sublote fue generado mediante división de un lote padre,
+**Cuando** cualquier actor del sistema consulta el historial completo de trazabilidad de ese sublote,
+**Entonces** el sistema presenta la cadena completa desde el evento `MineralExtracted` del lote origen, pasando por todos los eventos de transporte y recepción heredados del padre, hasta el punto de división marcado claramente con el evento `ChildBatchCreated` que indica el `batchId` del padre, el peso heredado y el timestamp de la división.
+ 
+---
+ 
+#### US11 — Finalización de procesamiento de lote en refinería *(actualizado)*
+ 
+**Como supervisor minero** con plan Platinum, quiero marcar un lote como completamente procesado para indicar que ha finalizado todas las operaciones de refinamiento y está listo para despacho a joyería.
+ 
+**Escenario 1: Marcado exitoso de procesamiento completado.**
+ 
+**Dado que** el supervisor minero ha finalizado todas las operaciones de procesamiento de un lote en estado "En Planta",
+**Cuando** el supervisor minero selecciona la opción "Marcar como Procesado" en el lote,
+**Entonces** el sistema valida que no existen operaciones pendientes en el lote, actualiza el estado del lote a "PROCESADO", registra el evento `ProcessingCompleted` en blockchain con timestamp, `supervisorId` y detalles de las operaciones realizadas y habilita el lote para generación de orden de despacho hacia joyería.
+ 
+**Escenario 2: Bloqueo de finalización si existen sublotes sin procesar.**
+ 
+**Dado que** un lote fue dividido en sublotes y el supervisor minero intenta marcar el lote padre como procesado,
+**Cuando** el sistema valida el estado de los sublotes,
+**Entonces** el sistema rechaza la operación retornando HTTP 422 Unprocessable Entity si detecta que uno o más sublotes aún tienen estado "EN_PLANTA" sin completar, informa que todos los sublotes deben ser procesados individualmente antes de cerrar el lote padre y lista los IDs de los sublotes pendientes.
+ 
+**Escenario 3: Registro de métricas de procesamiento.**
+ 
+**Dado que** el supervisor minero marca un lote como procesado,
+**Cuando** el sistema registra el evento `ProcessingCompleted`,
+**Entonces** el sistema calcula automáticamente las métricas de procesamiento (tiempo total en planta desde `BatchReceived` hasta `ProcessingCompleted`, merma de peso durante refinamiento, número de sublotes generados si aplica, supervisor responsable) y almacena estas métricas en el agregado Batch para uso en reportes de eficiencia operativa.
+ 
+---
+ 
+### EP04 — Inventario de Joyería y Certificación
+ 
+*Como joyería, quiero administrar mi inventario asegurando la separación estricta entre material certificado OpalTrace y material de origen externo, y certificar únicamente productos con trazabilidad íntegra verificable.*
+ 
+**BC:** Jewelry Inventory & Certification · **Plan mínimo:** Gold
+ 
+---
+ 
+#### US12 — Recepción de material con verificación de certificación OpalTrace
+ 
+**Como administrador de joyería**, quiero registrar únicamente material cuya trazabilidad pueda verificarse en OpalTrace, para garantizar que mi stock certificado proviene exclusivamente de la cadena de suministro auditada y se registre el evento `MaterialReceived`.
+ 
+**Escenario 1: Registro de material con trazabilidad verificable completa.**
+ 
+**Dado que** el administrador de joyería recibe un despacho de material desde refinería con código QR OpalTrace,
+**Cuando** el administrador de joyería escanea el QR y el sistema verifica que corresponde a un lote o sublote con trazabilidad íntegra, estado válido ("En Planta" o "Certificado") e `isBlocked` en `false`,
+**Entonces** el sistema registra el material en la categoría de inventario "Stock Certificado OpalTrace", incrementa el contador de inventario ético por tipo de mineral, registra el evento `MaterialReceived` en blockchain con `batchId` asociado y `joyeriaId`, y marca el material con el flag `isCertifiedSource` en `true`.
+ 
+**Escenario 2: Rechazo de material sin trazabilidad verificable.**
+ 
+**Dado que** el administrador de joyería intenta registrar un ingreso de material escaneando un código QR,
+**Cuando** el administrador de joyería envía la petición y el QR no existe en el sistema OpalTrace, el lote asociado tiene `isBlocked` en `true` por anomalía activa o la cadena de trazabilidad está incompleta (faltan eventos críticos como `MineralExtracted` o `BatchReceived`),
+**Entonces** el sistema rechaza el alta de material retornando HTTP 422 Unprocessable Entity, informa el motivo específico ("QR no registrado en OpalTrace" o "Lote bloqueado por anomalía: [descripción]" o "Trazabilidad incompleta: falta evento [nombre]") y no modifica el inventario certificado ni registra el evento `MaterialReceived`.
+ 
+**Escenario 3: Separación estricta en inventario físico y lógico.**
+ 
+**Dado que** el material es aceptado con trazabilidad OpalTrace verificada exitosamente,
+**Cuando** el sistema registra el ingreso en inventario,
+**Entonces** el sistema clasifica el material en la categoría "Stock Certificado" con flag `isCertifiedSource` en `true`, lo segrega completamente del "Stock Externo" en la base de datos mediante una constraint de integridad referencial y previene mediante validación de negocio que ese material pueda ser reclasificado manualmente como externo en cualquier operación futura.
+ 
+---
+ 
+#### US13 — Registro de material externo con restricción de sellado ético
+ 
+**Como administrador de joyería**, quiero registrar material de origen externo de forma que el sistema garantice que ese material nunca pueda recibir sellos de autenticidad OpalTrace ni mezclarse con material certificado.
+ 
+**Escenario 1: Alta de material externo con restricción automática.**
+ 
+**Dado que** el administrador de joyería recibe material de un proveedor externo sin código QR OpalTrace,
+**Cuando** el administrador de joyería registra el ingreso de material declarándolo como "Origen Externo" e ingresando el proveedor de origen,
+**Entonces** el sistema clasifica el material en la categoría de inventario "Stock Externo" con flag `isCertifiedSource` en `false`, inhabilita automáticamente la generación de cualquier certificado de autenticidad OpalTrace para ese material estableciendo `canGenerateCertificate` en `false` y registra el ingreso con el proveedor externo asociado en el campo `externalSupplierId`.
+ 
+**Escenario 2: Identificación clara en visualización de inventario.**
+ 
+**Dado que** el administrador de joyería consulta su inventario total en el panel de administración,
+**Cuando** el administrador de joyería accede a la vista de inventario y el inventario contiene tanto material certificado OpalTrace como material de origen externo,
+**Entonces** el sistema presenta el "Stock Certificado" y el "Stock Externo" en dos secciones completamente separadas visualmente con etiquetas distintivas, indicadores de color diferenciados (verde para certificado, gris para externo) y sin posibilidad de visualización combinada que genere confusión sobre el origen.
+ 
+**Escenario 3: Registro de proveedor externo obligatorio.**
+ 
+**Dado que** el administrador de joyería inicia el registro de material de origen externo,
+**Cuando** el administrador de joyería intenta completar el alta sin identificar el proveedor de origen en el campo `externalSupplier`,
+**Entonces** el sistema bloquea el registro retornando validación de campo obligatorio, marca el campo `externalSupplier` como requerido y no permite completar el alta hasta que se declare el nombre y datos del proveedor externo.
+ 
+---
+ 
+#### US14 — Validación de integridad de trazabilidad antes de certificar
+ 
+**Como administrador de joyería**, quiero que el sistema valide automáticamente la integridad de la trazabilidad de un producto antes de permitir su certificación, para garantizar que ningún producto con historial incompleto o comprometido reciba un sello OpalTrace y se dispare el evento `CertificationGranted`.
+ 
+**Escenario 1: Certificación habilitada solo con trazabilidad íntegra completa.**
+ 
+**Dado que** el administrador de joyería intenta certificar un producto fabricado con material OpalTrace,
+**Cuando** el administrador de joyería solicita la certificación y el sistema valida automáticamente que el historial de eventos de todos los lotes asociados está completo (`MineralExtracted` → `TransportStarted` → `LocationUpdated` → `BatchReceived` → `MaterialReceived`) sin gaps temporales sospechosos, `isBlocked` en `false` en todos los lotes y sin anomalías activas sin resolver,
+**Entonces** el sistema habilita el proceso de certificación, establece `CertificationState` en "CERTIFIED", registra el evento `CertificationGranted` en blockchain con timestamp, `certificadorId`, `joyeriaId` y los `batchIds` de todos los lotes que componen el producto, genera el certificado digital PDF con QR verificable y retorna el documento descargable.
+ 
+**Escenario 2: Bloqueo automático ante trazabilidad incompleta o anomalía.**
+ 
+**Dado que** el administrador de joyería intenta certificar un producto,
+**Cuando** el administrador de joyería solicita la certificación y el sistema detecta que el historial de uno o más lotes asociados tiene eventos faltantes en la secuencia esperada, una anomalía registrada con `AnomalyDetected` no resuelta o `isBlocked` en `true`,
+**Entonces** el sistema rechaza la certificación retornando HTTP 422 Unprocessable Entity, establece `CertificationState` en "REJECTED", registra el evento `CertificationRejected` en el historial con motivo específico ("Lote [ID]: falta evento TransportStarted" o "Lote [ID]: anomalía activa sin resolver - [descripción]") e indica claramente al administrador de joyería los eventos específicos que faltan o las anomalías que deben resolverse.
+ 
+**Escenario 3: Validación de herencia en productos con lotes divididos.**
+ 
+**Dado que** el administrador de joyería intenta certificar un producto que contiene material proveniente de uno o más sublotes generados por división en refinería,
+**Cuando** el administrador de joyería solicita la certificación y el sistema ejecuta la validación de integridad,
+**Entonces** el sistema verifica no solo la integridad del historial del sublote sino también la trazabilidad completa del lote padre desde el cual se generó, valida que el evento `ChildBatchCreated` está presente con referencia válida al `parentBatchId`, verifica la suma de pesos de división y rechaza la certificación si cualquier eslabón de la cadena de herencia padre-hijo tiene anomalías o eventos faltantes.
+ 
+**Escenario 4: Validación de ausencia de material externo en composición.**
+ 
+**Dado que** el administrador de joyería intenta certificar un producto,
+**Cuando** el administrador de joyería solicita la certificación y el sistema valida la composición del producto,
+**Entonces** el sistema verifica que todos los materiales que componen el producto tienen el flag `isCertifiedSource` en `true`, rechaza automáticamente la certificación si detecta al menos un componente con `isCertifiedSource` en `false` y registra el motivo específico en el evento `CertificationRejected` ("Producto contiene material de origen externo [ID] - No elegible para certificación OpalTrace").
+ 
+---
+ 
+#### US15 — Generación y descarga de certificado digital
+ 
+**Como administrador de joyería**, quiero generar y descargar el certificado digital de autenticidad OpalTrace de un producto para entregarlo como evidencia física o digital al consumidor final en el punto de venta.
+ 
+**Escenario 1: Generación exitosa del certificado PDF con datos completos.**
+ 
+**Dado que** el administrador de joyería solicita el certificado de un producto con `CertificationState` establecido en "CERTIFIED",
+**Cuando** el administrador de joyería envía la petición de generación de certificado,
+**Entonces** el sistema compila el documento PDF renderizando dinámicamente una plantilla con el historial de trazabilidad completo (eventos de extracción con coordenadas GPS, transporte, procesamiento, certificación), código QR de verificación vinculado al `certificateId` único, datos del producto (tipo de mineral, peso, fecha de certificación), información de la joyería certificadora, número de certificado único en formato CERT-YYYY-NNNN y firma digital criptográfica para validación de autenticidad.
+ 
+**Escenario 2: Bloqueo de generación para productos no certificados.**
+ 
+**Dado que** el administrador de joyería intenta generar el certificado de un producto,
+**Cuando** el administrador de joyería envía la petición y el `CertificationState` del producto no es "CERTIFIED" (es "PENDING", "REJECTED" o "REVOKED"),
+**Entonces** el sistema rechaza la generación retornando HTTP 422 Unprocessable Entity, indica el estado actual del producto ("Estado de certificación: REJECTED - No se puede generar certificado") y sugiere las acciones correctivas necesarias según el estado.
+ 
+**Escenario 3: Descarga del certificado generado sin pasos adicionales.**
+ 
+**Dado que** el sistema ha generado correctamente el certificado PDF para un producto certificado,
+**Cuando** el administrador de joyería confirma la generación exitosa,
+**Entonces** el sistema provee el archivo PDF descargable directamente en el navegador con nombre de archivo estructurado (`Certificado_OpalTrace_CERT-YYYY-NNNN.pdf`), registra el evento `CertificateDownloaded` en el historial del producto y no requiere pasos adicionales de validación o aprobación.
+ 
+---
+ 
+### EP05 — Experiencia del Consumidor Final
+ 
+*Como consumidor final, quiero consultar la trazabilidad inmutable y el recorrido completo de mi joya mediante su código QR para confirmar que el producto proviene de una cadena de suministro ética auditada por OpalTrace.*
+ 
+**BC:** Consumer Experience · **Plan mínimo:** Silver
+ 
+---
+ 
+#### US16 — Verificación de autenticidad del producto mediante QR
+ 
+**Como consumidor final**, quiero verificar la autenticidad de mi joya escaneando su QR para obtener una confirmación inequívoca de que el producto proviene de una cadena de suministro ética auditada por OpalTrace y se registre el evento `AuthenticityVerified`.
+ 
+**Escenario 1: Verificación exitosa de producto certificado con historial completo.**
+ 
+**Dado que** el consumidor final escanea el código QR de una joya adquirida,
+**Cuando** el consumidor final accede al sistema mediante el QR y el código corresponde a un producto con trazabilidad íntegra, `CertificationState` "CERTIFIED" y firma digital válida,
+**Entonces** el sistema confirma visualmente la autenticidad OpalTrace mediante un indicador verde y mensaje "Producto Auténtico Certificado", presenta el recorrido completo del mineral desde el origen (extracción con GPS y fecha → transporte con ubicaciones → procesamiento en refinería → certificación en joyería → producto final), registra el evento `AuthenticityVerified` en el historial con timestamp y ubicación aproximada del consumidor y muestra el número de certificado único CERT-YYYY-NNNN.
+ 
+**Escenario 2: Alerta ante producto no verificable o QR alterado.**
+ 
+**Dado que** el consumidor final escanea un código QR de una supuesta joya OpalTrace,
+**Cuando** el consumidor final accede al sistema y el código QR no existe en la base de datos, la firma digital de validación falla, el producto tiene `CertificationState` "REVOKED" o algún lote en la cadena tiene `isBlocked` en `true` por anomalía no resuelta,
+**Entonces** el sistema muestra una alerta visual clara con indicador rojo y mensaje "Autenticidad No Verificable - Este producto no puede ser autenticado por OpalTrace", indica el motivo específico del fallo ("QR no registrado", "Certificado revocado", "Anomalía detectada en lote [ID]") y sugiere contactar inmediatamente al vendedor para aclaración.
+ 
+**Escenario 3: Acceso sin autenticación ni registro previo.**
+ 
+**Dado que** el consumidor final intenta verificar la autenticidad de su joya,
+**Cuando** el consumidor final accede mediante el escaneo del código QR del producto,
+**Entonces** el sistema provee toda la información de verificación y trazabilidad completa sin requerir ningún tipo de registro de cuenta, autenticación previa o ingreso de datos personales, garantizando acceso público transparente.
+ 
+**Escenario 4: Detección de intentos de falsificación mediante QR duplicado.**
+ 
+**Dado que** el consumidor final escanea un código QR,
+**Cuando** el consumidor final accede al sistema y el sistema detecta múltiples escaneos del mismo `certificateId` desde ubicaciones geográficas muy distantes en un período corto (posible duplicación fraudulenta),
+**Entonces** el sistema genera una alerta de seguridad y registra el evento `SuspiciousVerificationAttempt` con detalles de geolocalización.
+ 
+---
+ 
+#### US17 — Visualización del recorrido geográfico del mineral
+ 
+**Como consumidor final**, quiero ver el recorrido geográfico completo e inmutable de mi joya para confirmar que el mineral nunca abandonó la cadena de custodia auditada en ningún punto de su trayecto y se registre el evento `TraceabilityViewed`.
+ 
+**Escenario 1: Visualización del recorrido completo con mapa interactivo.**
+ 
+**Dado que** el consumidor final accede al panel de trazabilidad de su joya certificada,
+**Cuando** el consumidor final solicita ver el recorrido geográfico completo,
+**Entonces** el sistema carga un mapa interactivo que muestra cada punto geográfico registrado en orden cronológico (punto de extracción con coordenadas GPS y timestamp, puntos intermedios de actualización de ubicación durante transporte, ubicación de refinería, ubicación de joyería certificadora), presenta marcadores diferenciados por tipo de evento con información detallada al hacer clic (fecha exacta, actor responsable con nombre de empresa, estado del lote en esa etapa) y traza visualmente la ruta conectando todos los puntos.
+ 
+**Escenario 2: Indicación de continuidad de custodia y gaps de datos.**
+ 
+**Dado que** el consumidor final examina el mapa de recorrido geográfico,
+**Cuando** el consumidor final visualiza la trayectoria completa y existe algún tramo del recorrido sin datos geográficos intermedios registrados (ej: zona sin cobertura GPS durante transporte),
+**Entonces** el sistema indica claramente el tramo afectado mediante una línea punteada en el mapa, muestra el motivo del gap de datos ("Tramo sin cobertura GPS - Última ubicación: [coordenadas] - Próxima ubicación: [coordenadas]") con timestamps de inicio y fin del gap, sin ocultar información y manteniendo la transparencia total.
+ 
+**Escenario 3: Inmutabilidad verificable del recorrido mediante blockchain.**
+ 
+**Dado que** el consumidor final consulta el historial del recorrido geográfico,
+**Cuando** el consumidor final accede a los detalles de cada punto del mapa,
+**Entonces** el sistema presenta cada evento de ubicación (`MineralExtracted`, `LocationUpdated`, `BatchReceived`) con un identificador de transacción blockchain (hash) que permite verificar externamente que el punto geográfico, el timestamp y los datos asociados no han sido modificados desde su registro original, incluyendo un enlace a explorador blockchain público para validación independiente.
+ 
+**Escenario 4: Registro de visualización para análisis de engagement.**
+ 
+**Dado que** el consumidor final visualiza el mapa de trazabilidad completo,
+**Cuando** el consumidor final carga la vista del recorrido geográfico,
+**Entonces** el sistema registra el evento `TraceabilityViewed` en el historial del certificado con timestamp, ubicación aproximada del consumidor (ciudad/país si GPS está disponible) y `certificateId`, sin almacenar datos personales identificables del consumidor, para métricas de adopción y engagement del consumidor final.
+ 
+---
+ 
+### EP06 — Reporting & Analytics
+ 
+*Como empresa del sector minería o joyería, quiero generar reportes de trazabilidad y analíticas de rendimiento operativo para tomar decisiones informadas sobre mis procesos y demostrar cumplimiento de estándares ESG.*
+ 
+**BC:** Reporting & Analytics
+ 
+| User Story | Plan mínimo |
+|---|---|
+| US18 — Dashboard de trazabilidad | Gold |
+| US19 — Indicadores de merma | Gold |
+| US20 — Reportes ESG | **Platinum** |
+| US21 — Análisis comparativo | **Platinum** |
+ 
+---
+ 
+#### US18 — Generación de dashboard de trazabilidad por segmento
+ 
+**Como supervisor minero** con plan Gold o Platinum, quiero visualizar un dashboard consolidado de mis operaciones de trazabilidad para monitorear el estado de mis lotes activos, identificar cuellos de botella y detectar tendencias operativas.
+ 
+**Escenario 1: Dashboard carga métricas en tiempo real.**
+ 
+**Dado que** el supervisor minero accede al dashboard de trazabilidad,
+**Cuando** el sistema carga las métricas operativas,
+**Entonces** el sistema presenta indicadores clave en tiempo real (total de lotes activos por estado, lotes en tránsito con ubicación actual, anomalías activas pendientes de resolución, tiempo promedio por etapa de la cadena) y registra el evento `DashboardViewed` con timestamp y `userId`.
+ 
+**Escenario 2: Filtrado por período temporal específico.**
+ 
+**Dado que** el supervisor minero requiere analizar un período específico,
+**Cuando** el supervisor minero selecciona un rango de fechas en el filtro temporal,
+**Entonces** el sistema actualiza todas las métricas del dashboard mostrando únicamente los datos correspondientes al período seleccionado y permite exportar el snapshot del dashboard.
+ 
+**Escenario 3: Segmentación por tipo de mineral.**
+ 
+**Dado que** el supervisor minero gestiona múltiples tipos de minerales,
+**Cuando** el supervisor minero aplica un filtro por tipo de mineral (oro, plata, cobre),
+**Entonces** el sistema segmenta todas las métricas mostrando únicamente los lotes del tipo seleccionado y compara el rendimiento entre diferentes tipos de mineral.
+ 
+---
+ 
+#### US19 — Cálculo de indicadores de merma entre etapas
+ 
+**Como administrador de joyería** con plan Gold o Platinum, quiero visualizar los indicadores de merma de peso entre las etapas de extracción, transporte y procesamiento para identificar pérdidas anormales y solicitar auditorías cuando sea necesario.
+ 
+**Escenario 1: Cálculo automático de merma por lote.**
+ 
+**Dado que** un lote ha completado la etapa de recepción en planta,
+**Cuando** el sistema registra el evento `BatchReceived` con el peso final,
+**Entonces** el sistema calcula automáticamente el porcentaje de merma comparando el peso de origen (evento `MineralExtracted`) con el peso de recepción, registra el indicador en la entidad `MermaIndicator` y dispara el evento `WeightLossAlertTriggered` si la merma supera el umbral permitido del 2%.
+ 
+**Escenario 2: Visualización de merma acumulada por período.**
+ 
+**Dado que** el administrador de joyería consulta los indicadores de merma,
+**Cuando** el administrador de joyería accede al reporte de merma mensual,
+**Entonces** el sistema presenta un gráfico con la merma acumulada por cada etapa de la cadena (transporte, procesamiento en refinería, fabricación en joyería) y destaca los lotes con merma superior al promedio histórico.
+ 
+**Escenario 3: Alerta automática por merma excesiva.**
+ 
+**Dado que** el sistema detecta un lote con merma superior al 5%,
+**Cuando** el sistema registra el indicador de merma,
+**Entonces** el sistema dispara el evento `WeightLossAlertTriggered` y notifica automáticamente al supervisor minero responsable del lote y al administrador de joyería que lo recibió.
+ 
+---
+ 
+#### US20 — Generación de reportes ESG y cumplimiento ambiental *(exclusivo Platinum)*
+ 
+**Como supervisor minero** con plan Platinum, quiero generar reportes de cumplimiento ESG (Environmental, Social, Governance) con métricas de trazabilidad auditada para presentar evidencia a certificadoras internacionales y stakeholders.
+ 
+**Escenario 1: Generación de reporte ESG trimestral.**
+ 
+**Dado que** el supervisor minero con plan Platinum requiere el reporte ESG del trimestre,
+**Cuando** el supervisor minero solicita la generación del reporte para el período Q1-2026,
+**Entonces** el sistema compila automáticamente las métricas ESG (total de lotes con trazabilidad verificada, porcentaje de lotes certificados OpalTrace vs total extraído, emisiones de CO2 estimadas por transporte basadas en rutas GPS, número de anomalías detectadas y resueltas), genera el evento `ReportGenerated`, produce un documento PDF estructurado con gráficos y retorna el reporte descargable.
+ 
+**Escenario 2: Bloqueo por plan insuficiente.**
+ 
+**Dado que** un usuario con plan Gold intenta acceder al módulo de reportes ESG,
+**Cuando** el usuario navega a la sección de reportes ESG,
+**Entonces** el sistema bloquea el acceso al endpoint retornando HTTP 403 Forbidden, muestra un mensaje de restricción de plan ("Esta funcionalidad requiere plan Platinum") con un enlace directo al flujo de upgrade de plan y no ejecuta ningún proceso de generación de reporte.
+ 
+**Escenario 3: Validación de cumplimiento de estándares internacionales.**
+ 
+**Dado que** el sistema genera el reporte ESG,
+**Cuando** el sistema compila las métricas de cumplimiento,
+**Entonces** el sistema valida automáticamente el cumplimiento con estándares internacionales configurados (ej: RJC Code of Practices, OECD Due Diligence Guidance), marca cada criterio como "Cumple" o "No Cumple" con evidencia específica de blockchain y registra el evento `ESGComplianceUpdated` con el resultado de la validación.
+ 
+---
+ 
+#### US21 — Análisis comparativo de rendimiento entre períodos *(exclusivo Platinum)*
+ 
+**Como supervisor minero** con plan Platinum, quiero comparar el rendimiento operativo entre diferentes períodos temporales para identificar mejoras o deterioros en la eficiencia de mis procesos de trazabilidad.
+ 
+**Escenario 1: Comparación mes a mes de métricas clave.**
+ 
+**Dado que** el supervisor minero accede al módulo de análisis comparativo,
+**Cuando** el supervisor minero selecciona dos períodos mensuales para comparar (ej: Marzo 2026 vs Abril 2026),
+**Entonces** el sistema presenta una tabla comparativa con métricas clave (total de lotes registrados, tiempo promedio de transporte, porcentaje de anomalías detectadas, tasa de sincronización offline exitosa) destacando visualmente las variaciones porcentuales entre ambos períodos con indicadores de mejora (verde) o deterioro (rojo).
+ 
+**Escenario 2: Identificación de tendencias operativas.**
+ 
+**Dado que** el supervisor minero consulta el análisis de tendencias,
+**Cuando** el supervisor minero solicita el gráfico de tendencia de los últimos 6 meses,
+**Entonces** el sistema genera una visualización de línea temporal mostrando la evolución de métricas seleccionadas (lotes certificados, anomalías resueltas, merma promedio) y aplica un algoritmo de regresión lineal para proyectar la tendencia esperada del próximo trimestre.
+ 
+**Escenario 3: Exportación de análisis para presentaciones ejecutivas.**
+ 
+**Dado que** el supervisor minero necesita presentar los resultados a dirección,
+**Cuando** el supervisor minero solicita la exportación del análisis comparativo,
+**Entonces** el sistema genera un documento PDF ejecutivo con gráficos, tablas comparativas, conclusiones automáticas basadas en las variaciones detectadas y recomendaciones de acciones correctivas para las métricas en deterioro.
+ 
+---
+ 
+### EP07 — Subscriptions & Billing
+ 
+*Como empresa o consumidor, quiero gestionar mi suscripción a OpalTrace (Silver, Gold, Platinum) para acceder a las funcionalidades correspondientes a mi plan contratado y administrar mi información de facturación de forma segura.*
+ 
+**BC:** Subscriptions & Billing
+ 
+---
+ 
+#### US22 — Suscripción a un plan OpalTrace *(actualizado)*
+ 
+**Como usuario**, quiero completar el proceso de suscripción a un plan OpalTrace para acceder inmediatamente a las funcionalidades incluidas en el tier contratado.
+ 
+**Escenario 1: Suscripción activada tras pago exitoso.**
+ 
+**Dado que** el usuario completa el flujo de pago mediante Stripe API para el plan seleccionado,
+**Cuando** el procesador de pagos confirma la transacción exitosa,
+**Entonces** el sistema activa el plan inmediatamente estableciendo `SubscriptionStatus` en "ACTIVE", registra el evento `SubscriptionActivated` en el historial con timestamp, `planTier` y `userId`, desbloquea todas las funcionalidades correspondientes al tier contratado según la siguiente matriz de acceso y redirige al usuario al flujo de configuración inicial:
+ 
+| Plan activado | Funcionalidades desbloqueadas |
+|---|---|
+| **Silver** | Verificación de autenticidad QR pública autenticada · Historial de joyas propias · Gestión de cuenta y facturación |
+| **Gold** | Todo Silver + Registro y trazabilidad de lotes · Cadena de custodia y transporte · Inventario de joyería · Certificación de productos · Dashboard operativo · Indicadores de merma |
+| **Platinum** | Todo Gold + Procesamiento en refinería · División de lotes con herencia · Reportes ESG · Análisis comparativo entre períodos · Auditoría completa |
+ 
+**Escenario 2: Suscripción no activada cuando el pago es rechazado.**
+ 
+**Dado que** el usuario envía los datos de pago al procesador,
+**Cuando** el procesador de pagos rechaza la transacción por fondos insuficientes, tarjeta inválida o restricción bancaria,
+**Entonces** el sistema no activa la suscripción, mantiene `SubscriptionStatus` en "PENDING", registra el evento `PaymentFailed` con el motivo del rechazo e informa al usuario que el pago no fue aceptado con el mensaje específico retornado por Stripe.
+ 
+---
+ 
+#### US23 — Actualización de plan a tier superior *(actualizado)*
+ 
+**Como usuario con suscripción activa**, quiero actualizar mi plan a un tier superior en cualquier momento para acceder inmediatamente a las funcionalidades adicionales del plan mejorado.
+ 
+**Escenario 1: Upgrade de Silver a Gold con prorrateo.**
+ 
+**Dado que** el usuario con plan Silver activo solicita actualizar a Gold,
+**Cuando** el usuario confirma la actualización,
+**Entonces** el sistema activa el plan Gold inmediatamente, actualiza `planTier` en la entidad `Subscription`, registra el evento `PlanUpgraded` con los valores `previousTier: "SILVER"` y `newTier: "GOLD"`, desbloquea todas las funcionalidades exclusivas de Gold (registro de lotes, cadena de custodia, inventario de joyería, certificación, dashboard, merma), calcula el monto prorrateado por los días restantes del ciclo de facturación actual y procesa el cargo de la diferencia mediante el evento `PaymentProcessed`.
+ 
+**Escenario 2: Upgrade de Gold a Platinum.**
+ 
+**Dado que** un usuario con plan Gold activo solicita actualizar a Platinum,
+**Cuando** el usuario confirma la actualización,
+**Entonces** el sistema activa el plan Platinum inmediatamente, registra el evento `PlanUpgraded` con `previousTier: "GOLD"` y `newTier: "PLATINUM"`, desbloquea las funcionalidades exclusivas de Platinum (procesamiento en refinería, división de lotes, reportes ESG, análisis comparativo), actualiza el claim `planTier` en el JWT del usuario para que los endpoints de API validen el nuevo nivel de acceso y procesa el cargo prorrateado de la diferencia.
+ 
+**Escenario 3: Restricción de upgrade para cuentas con pagos pendientes.**
+ 
+**Dado que** el usuario intenta actualizar su plan,
+**Cuando** el sistema detecta que la cuenta tiene facturas impagas con `SubscriptionStatus` en "SUSPENDED",
+**Entonces** el sistema bloquea la actualización retornando HTTP 422 Unprocessable Entity, indica que existen pagos pendientes que deben saldarse antes de modificar el plan y presenta el detalle de las facturas pendientes con montos y fechas de vencimiento.
+ 
+---
+ 
+#### US24 — Degradación de plan a tier inferior *(NUEVA — redactada completa)*
+ 
+**Como usuario con suscripción activa Gold o Platinum**, quiero degradar mi plan a un tier inferior para reducir el costo de mi suscripción cuando ya no requiero las funcionalidades avanzadas del plan actual.
+ 
+**Escenario 1: Degradación programada con acceso completo hasta fin de ciclo.**
+ 
+**Dado que** el usuario con plan Gold o Platinum solicita degradar a un tier inferior (Gold → Silver o Platinum → Gold),
+**Cuando** el usuario confirma la degradación seleccionando el plan destino,
+**Entonces** el sistema programa la degradación para el último día del ciclo de facturación actual, mantiene el acceso completo a todas las funcionalidades del plan actual hasta esa fecha, establece `pendingDowngrade: true` con `targetTier` indicando el plan destino, registra el evento `PlanDowngradeScheduled` con `previousTier`, `targetTier` y `effectiveDate` en la entidad `Subscription` y envía un correo de confirmación al usuario detallando la fecha de efectividad y la lista de funcionalidades que dejarán de estar disponibles a partir de esa fecha.
+ 
+**Escenario 2: Advertencia de funcionalidades que se perderán durante el período de gracia.**
+ 
+**Dado que** el usuario tiene una degradación programada y aún se encuentra dentro del período de acceso completo,
+**Cuando** el usuario utiliza funcionalidades exclusivas del plan actual que no estarán disponibles en el plan destino (ej: reportes ESG al degradar de Platinum a Gold, o procesamiento en refinería al pasar a Gold),
+**Entonces** el sistema permite completar esas operaciones sin restricción hasta la fecha de efectividad, muestra de forma persistente un banner de advertencia con el mensaje "Tu plan cambiará a [tier destino] el [fecha efectiva]. La funcionalidad '[nombre]' no estará disponible a partir de esa fecha" y no interrumpe el flujo operativo del usuario durante el período pagado.
+ 
+**Escenario 3: Desactivación automática de funcionalidades en la fecha efectiva.**
+ 
+**Dado que** la fecha efectiva de degradación ha sido alcanzada,
+**Cuando** el sistema ejecuta el proceso nocturno de actualización de suscripciones,
+**Entonces** el sistema actualiza `planTier` al tier destino en la entidad `Subscription`, revoca el JWT activo del usuario forzando un nuevo login que reflejará las restricciones del nuevo plan, desactiva los endpoints exclusivos del tier anterior (ej: `/api/v1/batches/{id}/divide` y `/api/v1/reports/esg` para usuarios que degradaron de Platinum), registra el evento `PlanDowngraded` con `previousTier`, `newTier` y `timestamp` y envía una notificación al usuario confirmando la degradación efectiva con un resumen de las funcionalidades disponibles en el nuevo plan y un enlace al flujo de upgrade en caso de querer reactivar el plan superior.
+ 
+**Escenario 4: Bloqueo de degradación con operaciones activas incompatibles.**
+ 
+**Dado que** el usuario con plan Platinum solicita degradar a Gold,
+**Cuando** el sistema valida el estado operativo actual y detecta que existen lotes con estado "En Planta" (procesamiento en refinería en curso), que son operaciones exclusivas del plan Platinum,
+**Entonces** el sistema bloquea la degradación retornando HTTP 422 Unprocessable Entity, indica el motivo específico ("No es posible degradar el plan mientras existen [N] lotes activos en procesamiento de refinería — estas operaciones son exclusivas del plan Platinum. Finalice o transfiera las operaciones pendientes antes de continuar"), lista los IDs de los lotes bloqueantes con su estado actual y no registra el evento `PlanDowngradeScheduled` hasta que el usuario resuelva las operaciones incompatibles.
+ 
+---
+ 
+#### US25 — Visualización de historial de facturación y descarga de recibos
+ 
+**Como usuario** con suscripción activa o histórica, quiero visualizar mi historial de pagos completo con todos los montos facturados para controlar mi gasto y descargar recibos oficiales cuando los requiera.
+ 
+**Escenario 1: Historial de facturación completo retornado.**
+ 
+**Dado que** el usuario tiene una suscripción activa o pagos históricos registrados,
+**Cuando** el usuario accede al módulo de facturación y solicita el historial de transacciones,
+**Entonces** el sistema recupera y presenta todas las transacciones pasadas ordenadas cronológicamente de más reciente a más antigua, incluyendo para cada registro: fecha de transacción, nombre del plan contratado (Silver/Gold/Platinum), monto total cargado, estado del pago (Completado/Rechazado/Reembolsado) y método de pago utilizado (últimos 4 dígitos de tarjeta).
+ 
+**Escenario 2: Generación y descarga de recibo oficial en PDF.**
+ 
+**Dado que** el usuario identifica una transacción específica dentro de su historial de facturación,
+**Cuando** el usuario solicita el recibo oficial de esa transacción haciendo clic en el botón "Descargar Recibo",
+**Entonces** el sistema genera dinámicamente un documento PDF oficial conteniendo los datos completos del usuario (empresa o consumidor final), fecha de transacción, detalle del plan contratado, monto base, impuestos aplicados, monto total, número de factura único generado automáticamente y provee un enlace de descarga directa del archivo PDF.
+ 
+---
+ 
+#### US26 — Cancelación de suscripción
+ 
+**Como usuario** con suscripción activa, quiero cancelar mi suscripción a OpalTrace para detener los cargos recurrentes cuando ya no requiera el servicio.
+ 
+**Escenario 1: Cancelación programada con acceso hasta fin de ciclo.**
+ 
+**Dado que** el usuario solicita cancelar su suscripción activa,
+**Cuando** el usuario confirma la cancelación en el formulario de cancelación,
+**Entonces** el sistema programa la cancelación para el último día del ciclo de facturación actual, mantiene el acceso completo a todas las funcionalidades del plan contratado hasta esa fecha, actualiza `SubscriptionStatus` a "CANCELLED" con `effectiveDate` indicando la fecha de fin, registra el evento `SubscriptionCancelled` con timestamp y motivo de cancelación si fue proporcionado por el usuario y envía un correo de confirmación detallando la fecha hasta la cual el servicio permanecerá activo.
+ 
+**Escenario 2: Desactivación de funcionalidades tras cancelación efectiva.**
+ 
+**Dado que** la fecha efectiva de cancelación ha sido alcanzada,
+**Cuando** el sistema ejecuta el proceso nocturno de actualización de suscripciones,
+**Entonces** el sistema desactiva automáticamente todas las funcionalidades del plan (mantiene solo acceso de lectura a datos históricos por 30 días), revoca el JWT activo del usuario forzando un nuevo login que reflejará las restricciones y envía una notificación final informando que la suscripción ha expirado con opción de reactivación.
+ 
+**Escenario 3: Retención de datos históricos tras cancelación.**
+ 
+**Dado que** un usuario ha cancelado su suscripción y el período de acceso completo ha finalizado,
+**Cuando** el usuario intenta acceder a sus datos históricos dentro de los 30 días siguientes a la cancelación,
+**Entonces** el sistema permite acceso de solo lectura, informa que para recuperar acceso completo debe reactivar su suscripción y advierte que transcurridos los 30 días los datos serán archivados permanentemente según la política de retención.
+ 
+---
+ 
+### EP08 — Identity & Access Management
+ 
+*Como usuario del sistema OpalTrace, quiero gestionar de forma segura mi cuenta, autenticación y perfil para acceder a las funcionalidades personalizadas según mi rol y segmento en la cadena de trazabilidad minera.*
+ 
+**BC:** Identity & Access Management
+ 
+---
+ 
+#### US27 — Registro de cuenta empresarial *(actualizado)*
+ 
+**Como representante de una empresa**, quiero registrar una cuenta empresarial proporcionando datos fiscales y corporativos para acceder al sistema OpalTrace según el segmento de mi empresa.
+ 
+**Escenario 1: Registro exitoso de empresa con validación de RUC.**
+ 
+**Dado que** el representante de una empresa proporciona razón social, RUC válido de 11 dígitos, correo electrónico corporativo único, contraseña de al menos 8 caracteres y acepta los términos y condiciones,
+**Cuando** el representante envía el formulario de registro empresarial,
+**Entonces** el sistema valida el formato del RUC contra el padrón de SUNAT mediante API externa, crea la cuenta empresarial con `segment` establecido según el tipo de empresa declarado ("MINING" o "JEWELRY"), registra el evento `UserRegistered` con los datos corporativos y el RUC verificado, redirige al flujo de selección de plan (Gold o Platinum) y envía un correo de confirmación con el enlace de activación de cuenta.
+ 
+**Escenario 2: Rechazo por RUC ya registrado en el sistema.**
+ 
+**Dado que** el representante intenta registrar una empresa,
+**Cuando** el representante proporciona un RUC que ya existe en la base de datos asociado a otra cuenta activa,
+**Entonces** el sistema bloquea el registro retornando HTTP 409 Conflict, informa que el RUC ya está registrado sin revelar datos de la cuenta existente por privacidad y sugiere utilizar la opción "Recuperar Cuenta" si el representante cree que debería tener acceso.
+ 
+**Escenario 3: Validación de dominio corporativo en correo electrónico.**
+ 
+**Dado que** el representante proporciona un correo electrónico en el formulario de registro empresarial,
+**Cuando** el sistema valida el correo y detecta que utiliza un dominio de correo público (gmail.com, hotmail.com, yahoo.com),
+**Entonces** el sistema rechaza el registro retornando HTTP 400 Bad Request, informa que las cuentas empresariales requieren un correo corporativo con dominio propio (ej: representante@empresa.com) para validar la legitimidad de la empresa y permite continuar solo si se proporciona un correo con dominio corporativo verificable.
+ 
+**Escenario 4: Redirección directa al dashboard tras activación de plan.**
+ 
+**Dado que** la empresa completa exitosamente el registro y el pago del plan seleccionado,
+**Cuando** el sistema activa la suscripción mediante el evento `SubscriptionActivated`,
+**Entonces** el sistema determina el dashboard de destino según el `segment` registrado: empresas con `segment: "MINING"` son redirigidas directamente al Dashboard de Supervisor Minero (vista de lotes y extracción); empresas con `segment: "JEWELRY"` son redirigidas directamente al Dashboard de Inventario y Certificación — sin pantalla intermedia de selección de sub-rol.
+ 
+---
+ 
+#### US28 — Registro de cuenta individual para consumidor final
+ 
+**Como consumidor final**, quiero registrar una cuenta individual con mis datos personales para verificar la autenticidad de joyas OpalTrace y acceder al historial de trazabilidad de mis productos adquiridos.
+ 
+**Escenario 1: Registro exitoso de consumidor final con plan Silver.**
+ 
+**Dado que** el consumidor final proporciona nombre completo, correo electrónico único, contraseña de al menos 8 caracteres y acepta los términos y condiciones,
+**Cuando** el consumidor envía el formulario de registro,
+**Entonces** el sistema crea la cuenta con `segment` establecido en "CONSUMER", redirige al flujo de selección de plan (Silver), establece el `role` como "CONSUMIDOR_FINAL", registra el evento `UserRegistered` con timestamp e informa que puede comenzar a verificar la autenticidad de joyas escaneando códigos QR.
+ 
+**Escenario 2: Actualización de segmento si consumidor luego trabaja en empresa.**
+ 
+**Dado que** un consumidor final con cuenta activa de plan Silver posteriormente obtiene empleo en una empresa minera o joyería,
+**Cuando** el consumidor solicita actualizar su cuenta a segmento empresarial proporcionando RUC de la empresa y verificación de vínculo laboral,
+**Entonces** el sistema valida el RUC, actualiza `segment` de "CONSUMER" a "MINING" o "JEWELRY" según corresponda, fuerza la actualización de plan de Silver a Gold o Platinum (planes empresariales), registra el evento `AccountSegmentUpgraded` y redirige al dashboard empresarial correspondiente manteniendo el historial de verificaciones de joyas realizadas previamente como consumidor.
+ 
+**Escenario 3: Rechazo de registro por correo ya existente.**
+ 
+**Dado que** el consumidor proporciona un correo electrónico para el registro,
+**Cuando** el sistema detecta que el correo ya está asociado a una cuenta existente en la base de datos,
+**Entonces** el sistema bloquea el registro retornando HTTP 409 Conflict, informa que el correo ya está registrado y sugiere utilizar la opción "Iniciar Sesión" o "Recuperar Contraseña" si olvidó sus credenciales.
+ 
+**Escenario 4: Validación de contraseña segura.**
+ 
+**Dado que** el consumidor ingresa una contraseña en el formulario de registro,
+**Cuando** el sistema valida la contraseña y detecta que tiene menos de 8 caracteres,
+**Entonces** el sistema bloquea el registro retornando HTTP 400 Bad Request, marca el campo de contraseña como inválido y muestra el mensaje "La contraseña debe tener al menos 8 caracteres" con indicadores de fortaleza (débil/media/fuerte) según la complejidad ingresada.
+ 
+---
+ 
+#### US29 — Inicio de sesión con credenciales *(actualizado)*
+ 
+**Como usuario registrado del sistema**, quiero iniciar sesión con mi correo y contraseña para acceder a mi dashboard personalizado según mi rol y segmento.
+ 
+**Escenario 1: Login exitoso con emisión de JWT con claims de rol y plan.**
+ 
+**Dado que** el usuario proporciona el correo electrónico y contraseña correctos,
+**Cuando** el usuario envía las credenciales al endpoint de autenticación,
+**Entonces** el sistema valida las credenciales contra la base de datos, genera un token JWT con claims estructurados (`userId`, `segment: "MINING"/"JEWELRY"/"CONSUMER"`, `role: "SUPERVISOR_MINERO"/"ADMINISTRADOR_JOYERIA"/"CONSUMIDOR_FINAL"`, `planTier: "SILVER"/"GOLD"/"PLATINUM"`, `exp: timestamp de expiración 24h`), registra el evento `UserLoggedIn` con timestamp y dirección IP y redirige al dashboard correspondiente según el segmento (MINING → dashboard de lotes y extracción, JEWELRY → dashboard de inventario, CONSUMER → página de verificación de joyas).
+ 
+**Escenario 2: Rechazo por credenciales incorrectas sin revelar cuál campo falló.**
+ 
+**Dado que** el usuario proporciona un correo o contraseña incorrectos,
+**Cuando** el sistema valida las credenciales,
+**Entonces** el sistema rechaza el login retornando HTTP 401 Unauthorized, muestra un mensaje genérico "Credenciales inválidas. Verifica tu correo y contraseña" sin especificar si el correo no existe o si la contraseña es incorrecta para proteger la privacidad de las cuentas, incrementa el contador de intentos fallidos para esa dirección IP y no registra el evento `UserLoggedIn`.
+ 
+**Escenario 3: Bloqueo temporal tras 5 intentos fallidos consecutivos.**
+ 
+**Dado que** el usuario ha fallado el login 5 veces consecutivas desde la misma dirección IP,
+**Cuando** el usuario intenta un sexto login,
+**Entonces** el sistema bloquea temporalmente el acceso para esa dirección IP durante 15 minutos, retorna HTTP 429 Too Many Requests con el header `Retry-After` indicando el tiempo de espera en segundos, muestra el mensaje "Cuenta temporalmente bloqueada por múltiples intentos fallidos. Inténtalo nuevamente en 15 minutos" y envía un correo de alerta de seguridad al propietario de la cuenta informando de los intentos de acceso fallidos.
+ 
+---
+ 
+#### US30 — Recuperación de contraseña olvidada
+ 
+**Como usuario** que ha olvidado su contraseña, quiero solicitar un enlace de recuperación enviado a mi correo registrado para restablecer mi contraseña y recuperar el acceso a mi cuenta sin perder mi historial.
+ 
+**Escenario 1: Envío de enlace de recuperación para correo registrado.**
+ 
+**Dado que** el usuario proporciona un correo electrónico en el formulario de recuperación de contraseña,
+**Cuando** el usuario envía la solicitud y el correo existe en la base de datos asociado a una cuenta activa,
+**Entonces** el sistema genera un token temporal de recuperación único con expiración de 1 hora, almacena el hash del token en la tabla de `PasswordResetTokens` asociado al `userId`, envía un correo electrónico al usuario conteniendo el enlace de restablecimiento con el token, registra el evento `PasswordResetRequested` con timestamp y no revela si el correo existe en el sistema para proteger la privacidad.
+ 
+**Escenario 2: Mensaje neutral para correo no registrado sin revelar inexistencia.**
+ 
+**Dado que** el usuario proporciona un correo electrónico no registrado en el sistema,
+**Cuando** el usuario envía la solicitud de recuperación,
+**Entonces** el sistema muestra un mensaje neutral idéntico al escenario exitoso "Si el correo está registrado, recibirás un enlace de recuperación en los próximos minutos", no envía ningún correo electrónico y no registra ningún evento `PasswordResetRequested` para prevenir enumeración de cuentas.
+ 
+**Escenario 3: Expiración de enlace de recuperación tras 1 hora.**
+ 
+**Dado que** el usuario recibe el enlace de recuperación pero no lo utiliza dentro de la ventana de seguridad de 1 hora,
+**Cuando** el usuario intenta acceder al enlace expirado,
+**Entonces** el sistema valida el token, detecta que el campo `expiresAt` es anterior al timestamp actual, marca el token como inválido en la base de datos, muestra el mensaje "Este enlace de recuperación ha expirado. Por razones de seguridad, los enlaces son válidos por 1 hora" y presenta un botón "Solicitar nuevo enlace" que redirige al formulario de recuperación.
+ 
+**Escenario 4: Establecimiento exitoso de nueva contraseña.**
+ 
+**Dado que** el usuario accede a un enlace de recuperación válido y no expirado,
+**Cuando** el usuario ingresa una nueva contraseña de al menos 8 caracteres y confirma el cambio,
+**Entonces** el sistema valida la fortaleza de la contraseña, hashea la nueva contraseña con bcrypt, actualiza el campo `passwordHash` en `UserAccount`, invalida el token de recuperación para prevenir reutilización, invalida todas las sesiones JWT activas del usuario forzando un nuevo login, envía un correo de confirmación informando que la contraseña fue cambiada exitosamente y redirige al login con un mensaje "Contraseña actualizada correctamente. Inicia sesión con tu nueva contraseña".
+ 
+---
+
+### Cobertura de Bounded Contexts
+ 
+| Bounded Context | US principales | Plan mínimo |
+|---|---|---|
+| Identity & Access Management | US27, US28, US29, US30 | Silver |
+| Mineral Extraction & Offline Ops | US01–US06 | Gold |
+| Custody Chain & Logistics | US07–US08 | Gold |
+| Refinery Processing | US09–US11 | **Platinum** |
+| Jewelry Inventory & Certification | US12–US15 | Gold |
+| Consumer Experience | US16–US17 | Silver |
+| Reporting & Analytics | US18–US21 | Gold (básico) / Platinum (ESG + comparativo) |
+| Subscriptions & Billing | US22–US26 | Silver |
+
+## DEFINICIÓN DE PLANES (NUEVA)
+ 
+ 
+| Plan | Perfil típico | Bounded Contexts habilitados | Funcionalidades clave |
+|---|---|---|---|
+| **Silver** | Consumidor final | Consumer Experience · Identity & Access Management · Subscriptions & Billing | Verificación de autenticidad QR · Historial de trazabilidad de joyas propias · Gestión de cuenta y facturación |
+| **Gold** | Empresa con operaciones simples (joyería o extracción básica) | Todo Silver + Mineral Extraction & Offline Ops · Custody Chain & Logistics · Jewelry Inventory & Certification · Reporting & Analytics (básico) | Registro y trazabilidad de lotes · Cadena de custodia · Inventario y certificación · Dashboard operativo · Indicadores de merma |
+| **Platinum** | Empresa con cadena completa (extracción + refinería + certificación) | Todo Gold + Refinery Processing · Reporting & Analytics (ESG + comparativo avanzado) | Todo Gold + Procesamiento y división de lotes en refinería · Reportes ESG · Análisis comparativo entre períodos |

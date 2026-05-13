@@ -1,0 +1,1311 @@
+{
+  "batches": [
+    {
+      "id": 1,
+      "batchId": "OT-2025-0001",
+      "mineral": "Oro",
+      "weightKg": 120.5,
+      "status": "CERTIFIED",
+      "isBlocked": false,
+      "gpsLat": -13.5328,
+      "gpsLon": -72.4442,
+      "timestamp": "2025-03-10T08:00:00Z",
+      "txHash": "0xabc1230001",
+      "userId": 1,
+      "anomalyReason": null
+    },
+    {
+      "id": 2,
+      "batchId": "OT-2025-0002",
+      "mineral": "Plata",
+      "weightKg": 85,
+      "status": "IN_TRANSIT",
+      "isBlocked": false,
+      "gpsLat": -13.6012,
+      "gpsLon": -72.511,
+      "timestamp": "2025-03-15T10:30:00Z",
+      "txHash": "0xabc1230002",
+      "userId": 1,
+      "anomalyReason": null
+    },
+    {
+      "id": 3,
+      "batchId": "OT-2025-0003",
+      "mineral": "Oro",
+      "weightKg": 200,
+      "status": "ANOMALY",
+      "isBlocked": true,
+      "gpsLat": -13.78,
+      "gpsLon": -72.623,
+      "timestamp": "2025-03-18T14:00:00Z",
+      "txHash": "0xabc1230003",
+      "userId": 1,
+      "anomalyReason": "Temperatura de transporte fuera de rango"
+    },
+    {
+      "id": 4,
+      "batchId": "OT-2025-0004",
+      "mineral": "Cobre",
+      "weightKg": 340,
+      "status": "REGISTERED",
+      "isBlocked": false,
+      "gpsLat": -13.45,
+      "gpsLon": -72.39,
+      "timestamp": "2025-04-01T09:15:00Z",
+      "txHash": "0xabc1230004",
+      "userId": 1,
+      "anomalyReason": null
+    },
+    {
+      "id": 5,
+      "batchId": "OT-2025-0005",
+      "mineral": "Oro",
+      "weightKg": 95.5,
+      "status": "CERTIFIED",
+      "isBlocked": false,
+      "gpsLat": -13.58,
+      "gpsLon": -72.48,
+      "timestamp": "2025-04-05T11:00:00Z",
+      "txHash": "0xabc1230005",
+      "userId": 1,
+      "anomalyReason": null
+    },
+    {
+      "id": 6,
+      "batchId": "OT-2025-0006",
+      "mineral": "Plata",
+      "weightKg": 60,
+      "status": "IN_TRANSIT",
+      "isBlocked": false,
+      "gpsLat": -13.65,
+      "gpsLon": -72.55,
+      "timestamp": "2025-04-10T07:45:00Z",
+      "txHash": "0xabc1230006",
+      "userId": 2,
+      "anomalyReason": null
+    },
+    {
+      "id": 7,
+      "batchId": "OT-2025-0007",
+      "mineral": "Oro",
+      "weightKg": 175,
+      "status": "CERTIFIED",
+      "isBlocked": false,
+      "gpsLat": -13.51,
+      "gpsLon": -72.41,
+      "timestamp": "2025-04-12T13:30:00Z",
+      "txHash": "0xabc1230007",
+      "userId": 2,
+      "anomalyReason": null
+    },
+    {
+      "id": 8,
+      "batchId": "OT-2025-0008",
+      "mineral": "Platino",
+      "weightKg": 45,
+      "status": "ANOMALY",
+      "isBlocked": true,
+      "gpsLat": -13.82,
+      "gpsLon": -72.68,
+      "timestamp": "2025-04-15T16:00:00Z",
+      "txHash": "0xabc1230008",
+      "userId": 1,
+      "anomalyReason": "Peso inconsistente con manifesto de carga"
+    },
+    {
+      "id": 9,
+      "batchId": "OT-2026-0009",
+      "mineral": "Oro",
+      "weightKg": 450,
+      "status": "En Origen",
+      "isBlocked": false,
+      "gpsLat": -12.0464,
+      "gpsLon": -77.0428,
+      "timestamp": "2026-05-10T23:23:45.828Z",
+      "txHash": "0x6D9223FE",
+      "userId": 1,
+      "anomalyReason": null,
+      "apiId": "v1"
+    },
+    {
+      "id": 10,
+      "batchId": "OT-2026-0002",
+      "mineral": "Plata",
+      "weightKg": 100,
+      "status": "En Origen",
+      "isBlocked": false,
+      "gpsLat": -12.0464,
+      "gpsLon": -77.0428,
+      "timestamp": "2026-05-11T00:03:00.931Z",
+      "txHash": "0xA70A76BF",
+      "userId": 1,
+      "anomalyReason": null,
+      "apiId": "v1"
+    },
+    {
+      "id": 11,
+      "batchId": "OT-2026-0003",
+      "mineral": "Cobre",
+      "weightKg": 500,
+      "status": "En Origen",
+      "isBlocked": false,
+      "gpsLat": -12.0464,
+      "gpsLon": -77.0428,
+      "timestamp": "2026-05-12T01:58:30.983Z",
+      "txHash": "0x6BA35506",
+      "userId": 1,
+      "anomalyReason": null,
+      "apiId": "v1"
+    },
+    {
+      "id": 12,
+      "batchId": "OT-2026-0004",
+      "mineral": "Cobre",
+      "weightKg": 450,
+      "status": "En Origen",
+      "isBlocked": false,
+      "gpsLat": -12.0464,
+      "gpsLon": -77.0428,
+      "timestamp": "2026-05-12T02:24:46.183Z",
+      "txHash": "0xD9C22A77",
+      "userId": 1,
+      "anomalyReason": null,
+      "apiId": "v1"
+    },
+    {
+      "id": 13,
+      "batchId": "OT-2026-0005",
+      "mineral": "Plata",
+      "weightKg": 500,
+      "status": "En Origen",
+      "isBlocked": false,
+      "gpsLat": -12.0464,
+      "gpsLon": -77.0428,
+      "timestamp": "2026-05-12T02:26:28.441Z",
+      "txHash": "0xADF9BA1B",
+      "userId": 1,
+      "anomalyReason": null,
+      "apiId": "v1"
+    }
+  ],
+  "alerts": [
+    {
+      "id": 1,
+      "batchId": "OT-2025-0003",
+      "type": "WEIGHT_MISMATCH",
+      "description": "Temperatura de transporte fuera de rango permitido (>45°C)",
+      "severity": "HIGH",
+      "resolved": false,
+      "reportedAt": "2025-03-18T14:05:00Z",
+      "userId": 1
+    },
+    {
+      "id": 2,
+      "batchId": "OT-2025-0008",
+      "type": "WEIGHT_MISMATCH",
+      "description": "Peso registrado (45 kg) inconsistente con manifesto de carga (52 kg)",
+      "severity": "HIGH",
+      "resolved": false,
+      "reportedAt": "2025-04-15T16:10:00Z",
+      "userId": 1
+    },
+    {
+      "id": 3,
+      "batchId": "OT-2025-0002",
+      "type": "GPS_DEVIATION",
+      "description": "Desvío de ruta GPS mayor a 15 km respecto a trayectoria registrada",
+      "severity": "MEDIUM",
+      "resolved": true,
+      "reportedAt": "2025-03-16T08:30:00Z",
+      "userId": 1
+    },
+    {
+      "id": 4,
+      "batchId": "OT-2025-0004",
+      "type": "DELAY",
+      "description": "Retraso de 6 horas en punto de control de Cusco sin actualización GPS",
+      "severity": "LOW",
+      "resolved": true,
+      "reportedAt": "2025-04-02T15:00:00Z",
+      "userId": 1
+    }
+  ],
+  "locationUpdates": [
+    {
+      "id": 1,
+      "batchId": "OT-2025-0001",
+      "lat": -13.5328,
+      "lon": -72.4442,
+      "location": "Mina Sur — Cusco",
+      "event": "EXTRACTION",
+      "timestamp": "2025-03-10T08:00:00Z",
+      "userId": 1
+    },
+    {
+      "id": 2,
+      "batchId": "OT-2025-0001",
+      "lat": -13.6012,
+      "lon": -72.511,
+      "location": "Punto de control Quillabamba",
+      "event": "CHECKPOINT",
+      "timestamp": "2025-03-11T10:00:00Z",
+      "userId": 1
+    },
+    {
+      "id": 3,
+      "batchId": "OT-2025-0001",
+      "lat": -13.51,
+      "lon": -72.08,
+      "location": "Refinería MINEX — Cusco",
+      "event": "REFINERY_IN",
+      "timestamp": "2025-03-12T14:00:00Z",
+      "userId": 1
+    },
+    {
+      "id": 4,
+      "batchId": "OT-2025-0001",
+      "lat": -12.0464,
+      "lon": -77.0428,
+      "location": "Joyería Elite — Lima",
+      "event": "DELIVERY",
+      "timestamp": "2025-03-14T09:30:00Z",
+      "userId": 1
+    },
+    {
+      "id": 5,
+      "batchId": "OT-2025-0002",
+      "lat": -13.6012,
+      "lon": -72.511,
+      "location": "Mina Andina — Apurímac",
+      "event": "EXTRACTION",
+      "timestamp": "2025-03-15T10:30:00Z",
+      "userId": 1
+    },
+    {
+      "id": 6,
+      "batchId": "OT-2025-0002",
+      "lat": -13.65,
+      "lon": -72.4,
+      "location": "Carretera Cusco-Abancay km 120",
+      "event": "CHECKPOINT",
+      "timestamp": "2025-03-16T14:00:00Z",
+      "userId": 2
+    }
+  ],
+  "refineryBatches": [
+    {
+      "id": 1,
+      "batchId": "OT-2025-0001",
+      "inputWeightKg": 120.5,
+      "outputWeightKg": 117.8,
+      "shrinkagePct": 2.24,
+      "status": "COMPLETED",
+      "refinedAt": "2025-03-13T10:00:00Z",
+      "userId": 1
+    },
+    {
+      "id": 2,
+      "batchId": "OT-2025-0005",
+      "inputWeightKg": 95.5,
+      "outputWeightKg": 93.2,
+      "shrinkagePct": 2.41,
+      "status": "COMPLETED",
+      "refinedAt": "2025-04-07T11:30:00Z",
+      "userId": 1
+    },
+    {
+      "id": 3,
+      "batchId": "OT-2025-0007",
+      "inputWeightKg": 175,
+      "outputWeightKg": 0,
+      "shrinkagePct": 0,
+      "status": "IN_PROGRESS",
+      "refinedAt": null,
+      "userId": 2
+    }
+  ],
+  "sublots": [
+    {
+      "id": 1,
+      "refineryBatchId": 1,
+      "sublotId": "OT-2025-0001-A",
+      "weightKg": 60,
+      "destinationJewelerId": 3,
+      "destinationName": "Joyería Elite",
+      "status": "DELIVERED",
+      "shippedAt": "2025-03-14T09:00:00Z"
+    },
+    {
+      "id": 2,
+      "refineryBatchId": 1,
+      "sublotId": "OT-2025-0001-B",
+      "weightKg": 57.8,
+      "destinationJewelerId": 4,
+      "destinationName": "Artesanías del Sur",
+      "status": "DELIVERED",
+      "shippedAt": "2025-03-14T09:30:00Z"
+    },
+    {
+      "id": 3,
+      "refineryBatchId": 2,
+      "sublotId": "OT-2025-0005-A",
+      "weightKg": 93.2,
+      "destinationJewelerId": 3,
+      "destinationName": "Joyería Elite",
+      "status": "IN_TRANSIT",
+      "shippedAt": "2025-04-08T08:00:00Z"
+    }
+  ],
+  "shrinkageRecords": [
+    {
+      "id": 1,
+      "refineryBatchId": 1,
+      "stage": "Fundición",
+      "inputKg": 120.5,
+      "outputKg": 118.9,
+      "lossPct": 1.33,
+      "recordedAt": "2025-03-13T08:00:00Z"
+    },
+    {
+      "id": 2,
+      "refineryBatchId": 1,
+      "stage": "Refinación química",
+      "inputKg": 118.9,
+      "outputKg": 117.8,
+      "lossPct": 0.92,
+      "recordedAt": "2025-03-13T14:00:00Z"
+    },
+    {
+      "id": 3,
+      "refineryBatchId": 2,
+      "stage": "Fundición",
+      "inputKg": 95.5,
+      "outputKg": 94.2,
+      "lossPct": 1.36,
+      "recordedAt": "2025-04-07T09:00:00Z"
+    },
+    {
+      "id": 4,
+      "refineryBatchId": 2,
+      "stage": "Refinación química",
+      "inputKg": 94.2,
+      "outputKg": 93.2,
+      "lossPct": 1.06,
+      "recordedAt": "2025-04-07T13:00:00Z"
+    }
+  ],
+  "jewelryProducts": [
+    {
+      "id": 1,
+      "productId": "JWL-2025-001",
+      "name": "Anillo de compromiso — Oro 18K",
+      "weightG": 8.5,
+      "batchId": "OT-2025-0001",
+      "certId": "CERT-2025-001",
+      "isCertifiedSource": true,
+      "certState": "CERTIFIED",
+      "isBlocked": false,
+      "supplier": "MINEX S.A.",
+      "events": [
+        {
+          "event": "RECEIVED",
+          "timestamp": "2025-03-14T10:00:00Z"
+        },
+        {
+          "event": "CERTIFIED",
+          "timestamp": "2025-03-15T14:00:00Z"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "productId": "JWL-2025-002",
+      "name": "Collar de plata — Diseño andino",
+      "weightG": 22,
+      "batchId": "OT-2025-0002",
+      "certId": "CERT-2025-002",
+      "isCertifiedSource": true,
+      "certState": "CERTIFIED",
+      "isBlocked": false,
+      "supplier": "MINEX S.A.",
+      "events": [
+        {
+          "event": "RECEIVED",
+          "timestamp": "2025-03-20T09:00:00Z"
+        },
+        {
+          "event": "CERTIFIED",
+          "timestamp": "2025-03-21T11:00:00Z"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "productId": "JWL-2025-003",
+      "name": "Pulsera — Oro 14K con zirconia",
+      "weightG": 12.3,
+      "batchId": "OT-2025-0005",
+      "certId": null,
+      "isCertifiedSource": true,
+      "certState": "PENDING",
+      "isBlocked": false,
+      "supplier": "MINEX S.A.",
+      "events": [
+        {
+          "event": "RECEIVED",
+          "timestamp": "2025-04-09T08:30:00Z"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "productId": "JWL-2025-004",
+      "name": "Aretes — Plata 950 con turquesa",
+      "weightG": 6.8,
+      "batchId": null,
+      "certId": null,
+      "isCertifiedSource": false,
+      "certState": "UNCERTIFIED",
+      "isBlocked": true,
+      "supplier": "Proveedor externo",
+      "events": []
+    },
+    {
+      "id": 5,
+      "productId": "JWL-2025-005",
+      "name": "Dije — Oro 18K Cruz andina",
+      "weightG": 4.2,
+      "batchId": "OT-2025-0001",
+      "certId": "CERT-2025-005",
+      "isCertifiedSource": true,
+      "certState": "CERTIFIED",
+      "isBlocked": false,
+      "supplier": "MINEX S.A.",
+      "events": [
+        {
+          "event": "RECEIVED",
+          "timestamp": "2025-04-01T10:00:00Z"
+        },
+        {
+          "event": "CERTIFIED",
+          "timestamp": "2025-04-02T09:00:00Z"
+        }
+      ]
+    },
+    {
+      "id": 1778399291017,
+      "productId": "MAT-1778399291018",
+      "name": "Material lote OT-2025-0012",
+      "weightG": 100,
+      "batchId": "OT-2025-0012",
+      "certId": null,
+      "isCertifiedSource": true,
+      "certState": "PENDING",
+      "isBlocked": false,
+      "supplier": null,
+      "events": [
+        {
+          "type": "MineralExtracted",
+          "timestamp": "2025-05-01T08:00:00Z",
+          "actor": "Minas del Sur",
+          "txHash": "0xA1B2C3D4"
+        },
+        {
+          "type": "TransportStarted",
+          "timestamp": "2025-05-02T10:00:00Z",
+          "actor": "TransLog S.A.",
+          "txHash": "0xE5F6G7H8"
+        },
+        {
+          "type": "LocationUpdated",
+          "timestamp": "2025-05-03T14:00:00Z",
+          "actor": "GPS Auto",
+          "txHash": "0xI9J0K1L2"
+        },
+        {
+          "type": "BatchReceived",
+          "timestamp": "2025-05-04T09:00:00Z",
+          "actor": "Joyería Elite",
+          "txHash": "0xM3N4O5P6"
+        }
+      ],
+      "apiId": "v1"
+    },
+    {
+      "id": 1778399470648,
+      "productId": "MAT-1778399470649",
+      "name": "Material lote OT-2025-0012",
+      "weightG": 100,
+      "batchId": "OT-2025-0012",
+      "certId": null,
+      "isCertifiedSource": true,
+      "certState": "PENDING",
+      "isBlocked": false,
+      "supplier": null,
+      "events": [
+        {
+          "type": "MineralExtracted",
+          "timestamp": "2025-05-01T08:00:00Z",
+          "actor": "Minas del Sur",
+          "txHash": "0xA1B2C3D4"
+        },
+        {
+          "type": "TransportStarted",
+          "timestamp": "2025-05-02T10:00:00Z",
+          "actor": "TransLog S.A.",
+          "txHash": "0xE5F6G7H8"
+        },
+        {
+          "type": "LocationUpdated",
+          "timestamp": "2025-05-03T14:00:00Z",
+          "actor": "GPS Auto",
+          "txHash": "0xI9J0K1L2"
+        },
+        {
+          "type": "BatchReceived",
+          "timestamp": "2025-05-04T09:00:00Z",
+          "actor": "Joyería Elite",
+          "txHash": "0xM3N4O5P6"
+        }
+      ],
+      "apiId": "v1"
+    },
+    {
+      "id": 1778550893002,
+      "productId": "MAT-1778550893002",
+      "name": "Material lote OT-2025-0001",
+      "weightG": 100,
+      "batchId": "OT-2025-0001",
+      "certId": null,
+      "isCertifiedSource": true,
+      "certState": "PENDING",
+      "isBlocked": false,
+      "supplier": null,
+      "events": [
+        {
+          "type": "MineralExtracted",
+          "timestamp": "2025-05-01T08:00:00Z",
+          "actor": "Minas del Sur",
+          "txHash": "0xA1B2C3D4"
+        },
+        {
+          "type": "TransportStarted",
+          "timestamp": "2025-05-02T10:00:00Z",
+          "actor": "TransLog S.A.",
+          "txHash": "0xE5F6G7H8"
+        },
+        {
+          "type": "LocationUpdated",
+          "timestamp": "2025-05-03T14:00:00Z",
+          "actor": "GPS Auto",
+          "txHash": "0xI9J0K1L2"
+        },
+        {
+          "type": "BatchReceived",
+          "timestamp": "2025-05-04T09:00:00Z",
+          "actor": "Joyería Elite",
+          "txHash": "0xM3N4O5P6"
+        }
+      ],
+      "apiId": "v1"
+    },
+    {
+      "id": 1778550921655,
+      "productId": "MAT-1778550921655",
+      "name": "Material lote OT-2025-0002",
+      "weightG": 100,
+      "batchId": "OT-2025-0002",
+      "certId": null,
+      "isCertifiedSource": true,
+      "certState": "PENDING",
+      "isBlocked": false,
+      "supplier": null,
+      "events": [
+        {
+          "type": "MineralExtracted",
+          "timestamp": "2025-05-01T08:00:00Z",
+          "actor": "Minas del Sur",
+          "txHash": "0xA1B2C3D4"
+        },
+        {
+          "type": "TransportStarted",
+          "timestamp": "2025-05-02T10:00:00Z",
+          "actor": "TransLog S.A.",
+          "txHash": "0xE5F6G7H8"
+        },
+        {
+          "type": "LocationUpdated",
+          "timestamp": "2025-05-03T14:00:00Z",
+          "actor": "GPS Auto",
+          "txHash": "0xI9J0K1L2"
+        },
+        {
+          "type": "BatchReceived",
+          "timestamp": "2025-05-04T09:00:00Z",
+          "actor": "Joyería Elite",
+          "txHash": "0xM3N4O5P6"
+        }
+      ],
+      "apiId": "v1"
+    },
+    {
+      "id": 1778634722629,
+      "productId": "MAT-1778634722629",
+      "name": "Material lote OT-2025-0001",
+      "weightG": 100,
+      "batchId": "OT-2025-0001",
+      "certId": null,
+      "isCertifiedSource": true,
+      "certState": "PENDING",
+      "isBlocked": false,
+      "supplier": null,
+      "events": [
+        {
+          "type": "MineralExtracted",
+          "timestamp": "2025-05-01T08:00:00Z",
+          "actor": "Minas del Sur",
+          "txHash": "0xA1B2C3D4"
+        },
+        {
+          "type": "TransportStarted",
+          "timestamp": "2025-05-02T10:00:00Z",
+          "actor": "TransLog S.A.",
+          "txHash": "0xE5F6G7H8"
+        },
+        {
+          "type": "LocationUpdated",
+          "timestamp": "2025-05-03T14:00:00Z",
+          "actor": "GPS Auto",
+          "txHash": "0xI9J0K1L2"
+        },
+        {
+          "type": "BatchReceived",
+          "timestamp": "2025-05-04T09:00:00Z",
+          "actor": "Joyería Elite",
+          "txHash": "0xM3N4O5P6"
+        }
+      ],
+      "apiId": "v1"
+    },
+    {
+      "id": 1778635411678,
+      "productId": "EXT-2026-0001",
+      "name": "Oro — Pandore",
+      "weightG": 150,
+      "batchId": null,
+      "certId": null,
+      "isCertifiedSource": false,
+      "certState": null,
+      "isBlocked": false,
+      "supplier": "Pandore",
+      "events": [],
+      "apiId": "v1"
+    },
+    {
+      "id": 1778636590647,
+      "productId": "MAT-1778636590647",
+      "name": "Material lote OT-2025-0001",
+      "weightG": 100,
+      "batchId": "OT-2025-0001",
+      "certId": null,
+      "isCertifiedSource": true,
+      "certState": "PENDING",
+      "isBlocked": false,
+      "supplier": null,
+      "events": [
+        {
+          "type": "MineralExtracted",
+          "timestamp": "2025-05-01T08:00:00Z",
+          "actor": "Minas del Sur",
+          "txHash": "0xA1B2C3D4"
+        },
+        {
+          "type": "TransportStarted",
+          "timestamp": "2025-05-02T10:00:00Z",
+          "actor": "TransLog S.A.",
+          "txHash": "0xE5F6G7H8"
+        },
+        {
+          "type": "LocationUpdated",
+          "timestamp": "2025-05-03T14:00:00Z",
+          "actor": "GPS Auto",
+          "txHash": "0xI9J0K1L2"
+        },
+        {
+          "type": "BatchReceived",
+          "timestamp": "2025-05-04T09:00:00Z",
+          "actor": "Joyería Elite",
+          "txHash": "0xM3N4O5P6"
+        }
+      ],
+      "apiId": "v1"
+    },
+    {
+      "id": 1778636711946,
+      "productId": "MAT-1778636711946",
+      "name": "Material lote CERT-2025-001",
+      "weightG": 100,
+      "batchId": "CERT-2025-001",
+      "certId": null,
+      "isCertifiedSource": true,
+      "certState": "PENDING",
+      "isBlocked": false,
+      "supplier": null,
+      "events": [
+        {
+          "type": "MineralExtracted",
+          "timestamp": "2025-05-01T08:00:00Z",
+          "actor": "Minas del Sur",
+          "txHash": "0xA1B2C3D4"
+        },
+        {
+          "type": "TransportStarted",
+          "timestamp": "2025-05-02T10:00:00Z",
+          "actor": "TransLog S.A.",
+          "txHash": "0xE5F6G7H8"
+        },
+        {
+          "type": "LocationUpdated",
+          "timestamp": "2025-05-03T14:00:00Z",
+          "actor": "GPS Auto",
+          "txHash": "0xI9J0K1L2"
+        },
+        {
+          "type": "BatchReceived",
+          "timestamp": "2025-05-04T09:00:00Z",
+          "actor": "Joyería Elite",
+          "txHash": "0xM3N4O5P6"
+        }
+      ],
+      "apiId": "v1"
+    },
+    {
+      "id": 1778637266779,
+      "productId": "MAT-1778637266779",
+      "name": "Material lote OT-2025-0001",
+      "weightG": 100,
+      "batchId": "OT-2025-0001",
+      "certId": null,
+      "isCertifiedSource": true,
+      "certState": "PENDING",
+      "isBlocked": false,
+      "supplier": null,
+      "events": [
+        {
+          "type": "MineralExtracted",
+          "timestamp": "2025-05-01T08:00:00Z",
+          "actor": "Minas del Sur",
+          "txHash": "0xA1B2C3D4"
+        },
+        {
+          "type": "TransportStarted",
+          "timestamp": "2025-05-02T10:00:00Z",
+          "actor": "TransLog S.A.",
+          "txHash": "0xE5F6G7H8"
+        },
+        {
+          "type": "LocationUpdated",
+          "timestamp": "2025-05-03T14:00:00Z",
+          "actor": "GPS Auto",
+          "txHash": "0xI9J0K1L2"
+        },
+        {
+          "type": "BatchReceived",
+          "timestamp": "2025-05-04T09:00:00Z",
+          "actor": "Joyería Elite",
+          "txHash": "0xM3N4O5P6"
+        }
+      ],
+      "apiId": "v1"
+    },
+    {
+      "id": 1778637328667,
+      "productId": "EXT-2026-0002",
+      "name": "Oro — Katy Joyas",
+      "weightG": 200,
+      "batchId": null,
+      "certId": null,
+      "isCertifiedSource": false,
+      "certState": null,
+      "isBlocked": false,
+      "supplier": "Katy Joyas",
+      "events": [],
+      "apiId": "v1"
+    },
+    {
+      "id": 1778637843029,
+      "productId": "MAT-1778637843029",
+      "name": "Material lote OT-2025-0001",
+      "weightG": 100,
+      "batchId": "OT-2025-0001",
+      "certId": null,
+      "isCertifiedSource": true,
+      "certState": "PENDING",
+      "isBlocked": false,
+      "supplier": null,
+      "events": [
+        {
+          "type": "MineralExtracted",
+          "timestamp": "2025-05-01T08:00:00Z",
+          "actor": "Minas del Sur",
+          "txHash": "0xA1B2C3D4"
+        },
+        {
+          "type": "TransportStarted",
+          "timestamp": "2025-05-02T10:00:00Z",
+          "actor": "TransLog S.A.",
+          "txHash": "0xE5F6G7H8"
+        },
+        {
+          "type": "LocationUpdated",
+          "timestamp": "2025-05-03T14:00:00Z",
+          "actor": "GPS Auto",
+          "txHash": "0xI9J0K1L2"
+        },
+        {
+          "type": "BatchReceived",
+          "timestamp": "2025-05-04T09:00:00Z",
+          "actor": "Joyería Elite",
+          "txHash": "0xM3N4O5P6"
+        }
+      ],
+      "apiId": "v1"
+    },
+    {
+      "id": 1778637890600,
+      "productId": "EXT-2026-0003",
+      "name": "Oro — Katy Joyas",
+      "weightG": 200,
+      "batchId": null,
+      "certId": null,
+      "isCertifiedSource": false,
+      "certState": null,
+      "isBlocked": false,
+      "supplier": "Katy Joyas",
+      "events": [],
+      "apiId": "v1"
+    },
+    {
+      "id": 1778638736953,
+      "productId": "MAT-1778638736953",
+      "name": "Material lote OT-2025-0001",
+      "weightG": 100,
+      "batchId": "OT-2025-0001",
+      "certId": null,
+      "isCertifiedSource": true,
+      "certState": "PENDING",
+      "isBlocked": false,
+      "supplier": null,
+      "events": [
+        {
+          "type": "MineralExtracted",
+          "timestamp": "2025-05-01T08:00:00Z",
+          "actor": "Minas del Sur",
+          "txHash": "0xA1B2C3D4"
+        },
+        {
+          "type": "TransportStarted",
+          "timestamp": "2025-05-02T10:00:00Z",
+          "actor": "TransLog S.A.",
+          "txHash": "0xE5F6G7H8"
+        },
+        {
+          "type": "LocationUpdated",
+          "timestamp": "2025-05-03T14:00:00Z",
+          "actor": "GPS Auto",
+          "txHash": "0xI9J0K1L2"
+        },
+        {
+          "type": "BatchReceived",
+          "timestamp": "2025-05-04T09:00:00Z",
+          "actor": "Joyería Elite",
+          "txHash": "0xM3N4O5P6"
+        }
+      ],
+      "apiId": "v1"
+    },
+    {
+      "id": 1778638790238,
+      "productId": "EXT-2026-0004",
+      "name": "Oro — Cliente",
+      "weightG": 500,
+      "batchId": null,
+      "certId": null,
+      "isCertifiedSource": false,
+      "certState": null,
+      "isBlocked": false,
+      "supplier": "Cliente",
+      "events": [],
+      "apiId": "v1"
+    }
+  ],
+  "certificates": [
+    {
+      "id": 1,
+      "certId": "CERT-2025-001",
+      "productName": "Anillo de compromiso — Oro 18K",
+      "certState": "CERTIFIED",
+      "signatureValid": true,
+      "batchId": "OT-2025-0001",
+      "issuedAt": "2025-03-15T14:00:00Z",
+      "jewelerName": "Joyería Elite S.A.C."
+    },
+    {
+      "id": 2,
+      "certId": "CERT-2025-002",
+      "productName": "Collar de plata — Diseño andino",
+      "certState": "CERTIFIED",
+      "signatureValid": true,
+      "batchId": "OT-2025-0002",
+      "issuedAt": "2025-03-21T11:00:00Z",
+      "jewelerName": "Joyería Elite S.A.C."
+    },
+    {
+      "id": 3,
+      "certId": "CERT-2025-003",
+      "productName": "Brazalete — Oro 18K trenzado",
+      "certState": "CERTIFIED",
+      "signatureValid": true,
+      "batchId": "OT-2025-0005",
+      "issuedAt": "2025-04-10T16:00:00Z",
+      "jewelerName": "Artesanías del Sur E.I.R.L."
+    },
+    {
+      "id": 4,
+      "certId": "CERT-2025-004",
+      "productName": "Anillo sello — Plata 950",
+      "certState": "REVOKED",
+      "signatureValid": false,
+      "batchId": "OT-2025-0003",
+      "issuedAt": "2025-03-25T09:00:00Z",
+      "jewelerName": "Joyería del Pacífico S.A.C."
+    },
+    {
+      "id": 5,
+      "certId": "CERT-2025-005",
+      "productName": "Dije — Oro 18K Cruz andina",
+      "certState": "CERTIFIED",
+      "signatureValid": true,
+      "batchId": "OT-2025-0001",
+      "issuedAt": "2025-04-02T09:00:00Z",
+      "jewelerName": "Joyería Elite S.A.C."
+    },
+    {
+      "id": 1778430358100,
+      "certId": "",
+      "productName": "Material lote OT-2025-0012",
+      "certState": "CERTIFIED",
+      "signatureValid": true,
+      "batchId": "OT-2025-0012",
+      "issuedAt": "2026-05-10T16:25:58.100Z",
+      "jewelerName": null,
+      "apiId": "v1"
+    },
+    {
+      "id": 1778430369459,
+      "certId": "CERT-2026-0101",
+      "productName": "Material lote OT-2025-0012",
+      "certState": "CERTIFIED",
+      "signatureValid": true,
+      "batchId": "OT-2025-0012",
+      "issuedAt": "2026-05-10T16:26:09.459Z",
+      "jewelerName": null,
+      "apiId": "v1"
+    },
+    {
+      "id": 1778455155896,
+      "certId": "CERT-2026-0100",
+      "productName": "Material lote OT-2025-0012",
+      "certState": "CERTIFIED",
+      "signatureValid": true,
+      "batchId": "OT-2025-0012",
+      "issuedAt": "2026-05-10T23:19:15.896Z",
+      "jewelerName": null,
+      "apiId": "v1"
+    },
+    {
+      "id": 1778458313359,
+      "certId": "CERT-2026-0100",
+      "productName": "Material lote OT-2025-0012",
+      "certState": "CERTIFIED",
+      "signatureValid": true,
+      "batchId": "OT-2025-0012",
+      "issuedAt": "2026-05-11T00:11:53.359Z",
+      "jewelerName": null,
+      "apiId": "v1"
+    },
+    {
+      "id": 1778550865066,
+      "certId": "CERT-2026-0100",
+      "productName": "Material lote OT-2025-0012",
+      "certState": "CERTIFIED",
+      "signatureValid": true,
+      "batchId": "OT-2025-0012",
+      "issuedAt": "2026-05-12T01:54:25.066Z",
+      "jewelerName": null,
+      "apiId": "v1"
+    },
+    {
+      "id": 1778552937015,
+      "certId": "CERT-2026-0100",
+      "productName": "Material lote OT-2025-0012",
+      "certState": "CERTIFIED",
+      "signatureValid": true,
+      "batchId": "OT-2025-0012",
+      "issuedAt": "2026-05-12T02:28:57.015Z",
+      "jewelerName": null,
+      "apiId": "v1"
+    }
+  ],
+  "verificationEvents": [
+    {
+      "id": 1,
+      "certId": "CERT-2025-001",
+      "userId": 5,
+      "verifiedAt": "2025-04-10T15:30:00Z",
+      "result": "VALID",
+      "location": "Lima, Perú"
+    },
+    {
+      "id": 2,
+      "certId": "CERT-2025-002",
+      "userId": 5,
+      "verifiedAt": "2025-04-12T10:00:00Z",
+      "result": "VALID",
+      "location": "Cusco, Perú"
+    },
+    {
+      "id": 3,
+      "certId": "CERT-2025-004",
+      "userId": 6,
+      "verifiedAt": "2025-04-14T08:45:00Z",
+      "result": "INVALID",
+      "location": "Arequipa, Perú"
+    },
+    {
+      "id": 4,
+      "certId": "CERT-2025-005",
+      "userId": 5,
+      "verifiedAt": "2025-04-20T14:00:00Z",
+      "result": "VALID",
+      "location": "Lima, Perú"
+    },
+    {
+      "id": 5,
+      "certId": "CERT-2025-001",
+      "timestamp": "2026-05-10T12:37:50.353Z",
+      "result": "AUTHENTIC",
+      "apiId": "v1"
+    },
+    {
+      "id": 6,
+      "certId": "CERT-2026-0100",
+      "timestamp": "2026-05-10T23:54:45.536Z",
+      "result": "AUTHENTIC",
+      "apiId": "v1"
+    }
+  ],
+  "subscriptions": [
+    {
+      "id": 1,
+      "userId": 1,
+      "plan": "GOLD",
+      "status": "ACTIVE",
+      "renewalDate": "2025-06-01T00:00:00Z",
+      "price": 79
+    },
+    {
+      "id": 2,
+      "userId": 2,
+      "plan": "PLATINUM",
+      "status": "ACTIVE",
+      "renewalDate": "2025-06-01T00:00:00Z",
+      "price": 149
+    },
+    {
+      "id": 3,
+      "userId": 3,
+      "plan": "GOLD",
+      "status": "ACTIVE",
+      "renewalDate": "2025-06-01T00:00:00Z",
+      "price": 79
+    },
+    {
+      "id": 4,
+      "userId": 5,
+      "plan": "SILVER",
+      "status": "ACTIVE",
+      "renewalDate": "2025-06-01T00:00:00Z",
+      "price": 15
+    }
+  ],
+  "billingRecords": [
+    {
+      "id": 1,
+      "userId": 1,
+      "date": "01/05/2025",
+      "plan": "Gold",
+      "amount": 79,
+      "status": "COMPLETED"
+    },
+    {
+      "id": 2,
+      "userId": 1,
+      "date": "01/04/2025",
+      "plan": "Gold",
+      "amount": 79,
+      "status": "COMPLETED"
+    },
+    {
+      "id": 3,
+      "userId": 1,
+      "date": "01/03/2025",
+      "plan": "Gold",
+      "amount": 79,
+      "status": "COMPLETED"
+    },
+    {
+      "id": 4,
+      "userId": 2,
+      "date": "01/05/2025",
+      "plan": "Platinum",
+      "amount": 149,
+      "status": "COMPLETED"
+    },
+    {
+      "id": 5,
+      "userId": 2,
+      "date": "01/04/2025",
+      "plan": "Platinum",
+      "amount": 149,
+      "status": "COMPLETED"
+    },
+    {
+      "id": 6,
+      "userId": 3,
+      "date": "01/05/2025",
+      "plan": "Gold",
+      "amount": 79,
+      "status": "COMPLETED"
+    },
+    {
+      "id": 7,
+      "userId": 3,
+      "date": "01/04/2025",
+      "plan": "Gold",
+      "amount": 79,
+      "status": "PENDING"
+    },
+    {
+      "id": 8,
+      "userId": 5,
+      "date": "01/05/2025",
+      "plan": "Silver",
+      "amount": 15,
+      "status": "COMPLETED"
+    },
+    {
+      "id": 9,
+      "userId": 5,
+      "date": "01/04/2025",
+      "plan": "Silver",
+      "amount": 15,
+      "status": "COMPLETED"
+    },
+    {
+      "id": 1778399331138,
+      "userId": 0,
+      "date": "10/5/2026",
+      "plan": "Platinum",
+      "amount": 149,
+      "status": "COMPLETED",
+      "apiId": "v1"
+    },
+    {
+      "id": 1778550615588,
+      "userId": 1,
+      "date": "11/5/2026",
+      "plan": "Platinum",
+      "amount": 149,
+      "status": "COMPLETED",
+      "apiId": "v1"
+    },
+    {
+      "id": 1778635334530,
+      "userId": 3,
+      "date": "12/5/2026",
+      "plan": "Platinum",
+      "amount": 149,
+      "status": "COMPLETED",
+      "apiId": "v1"
+    }
+  ],
+  "users": [
+    {
+      "id": 1,
+      "firstName": "Mario",
+      "lastName": "Vargas",
+      "email": "mario.vargas@minassur.com",
+      "companyName": "Minas Sur S.A.",
+      "ruc": "20512345678",
+      "segment": "MINING",
+      "planTier": "GOLD",
+      "role": "Supervisor Minero"
+    },
+    {
+      "id": 2,
+      "firstName": "Roberto",
+      "lastName": "Quispe",
+      "email": "platinum@minassur.com",
+      "companyName": "Minas Sur S.A.",
+      "ruc": "20512345678",
+      "segment": "MINING",
+      "planTier": "PLATINUM",
+      "role": "Gerente de Operaciones"
+    },
+    {
+      "id": 3,
+      "firstName": "Carmen",
+      "lastName": "López",
+      "email": "carmen.lopez@joyeriaelite.com",
+      "companyName": "Joyería Elite S.A.C.",
+      "ruc": "20587654321",
+      "segment": "JEWELRY",
+      "planTier": "GOLD",
+      "role": "Jefa de Taller"
+    },
+    {
+      "id": 4,
+      "firstName": "Sofía",
+      "lastName": "Mamani",
+      "email": "sofia.mamani@artesaniassur.com",
+      "companyName": "Artesanías del Sur E.I.R.L.",
+      "ruc": "20601112222",
+      "segment": "JEWELRY",
+      "planTier": "GOLD",
+      "role": "Diseñadora Principal"
+    },
+    {
+      "id": 5,
+      "firstName": "Ana",
+      "lastName": "Pérez",
+      "email": "ana.perez@gmail.com",
+      "companyName": null,
+      "ruc": null,
+      "segment": "CONSUMER",
+      "planTier": "SILVER",
+      "role": "Consumidor Final"
+    },
+    {
+      "id": 6,
+      "firstName": "Luis",
+      "lastName": "Flores",
+      "email": "luis.flores@gmail.com",
+      "companyName": null,
+      "ruc": null,
+      "segment": "CONSUMER",
+      "planTier": "SILVER",
+      "role": "Consumidor Final"
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+<section class="generate-qr-page">
+  <h1 class="page-title">{{ 'generate-qr.title' | translate }}</h1>
+  <p class="page-sub">{{ 'generate-qr.sub' | translate }}</p>
+
+  <div class="ot-card">
+    <div class="ot-card-title">&#9707; {{ 'generate-qr.card-selector' | translate }}</div>
+
+    <!-- Batch selector -->
+    <div class="form-group">
+      <label class="form-label" for="batchSelect">{{ 'generate-qr.batch-label' | translate }}</label>
+      <select id="batchSelect"
+              name="batchSelect"
+              [(ngModel)]="selectedBatchId"
+              (change)="qrResult.set(null)">
+        <option value="" disabled>{{ 'generate-qr.batch-placeholder' | translate }}</option>
+        @for (batch of batches(); track batch.batchId) {
+          <option [value]="batch.batchId">
+            {{ batch.batchId }} · {{ batch.mineral }} · {{ batch.weightKg }} kg ·
+            {{ batch.isBlocked ? '&#128274; ' + ('generate-qr.batch-blocked' | translate) : batch.status }}
+          </option>
+        }
+      </select>
+    </div>
+
+    <!-- Selected batch summary -->
+    @if (selectedBatch) {
+      <div style="font-size:12px;color:#555;margin-bottom:12px;display:flex;gap:16px;flex-wrap:wrap;">
+        <span><strong>{{ 'generate-qr.batch-id-lbl' | translate }}</strong> {{ selectedBatch.batchId }}</span>
+        <span><strong>{{ 'generate-qr.batch-mineral-lbl' | translate }}</strong> {{ selectedBatch.mineral }}</span>
+        <span><strong>{{ 'generate-qr.batch-weight-lbl' | translate }}</strong> {{ selectedBatch.weightKg }} kg</span>
+        <span><strong>{{ 'generate-qr.batch-status-lbl' | translate }}</strong> {{ selectedBatch.isBlocked ? ('generate-qr.batch-blocked' | translate) : selectedBatch.status }}</span>
+      </div>
+    }
+
+    <!-- Generate button -->
+    <button type="button"
+            class="ot-btn ot-btn-primary"
+            [disabled]="!selectedBatchId || isLoading()"
+            (click)="onGenerate()">
+      @if (isLoading()) {
+        {{ 'generate-qr.btn-generating' | translate }}
+      } @else {
+        &#9707; {{ 'generate-qr.btn-generate' | translate }}
+      }
+    </button>
+  </div>
+
+  <!-- QR success result -->
+  @if (qrResult() && qrResult()!.success) {
+    <div class="ot-card" style="text-align:center;">
+      <div class="ot-card-title" style="justify-content:center;">&#10003; {{ 'generate-qr.success-title' | translate }}</div>
+
+      <div style="margin:16px auto 12px;display:flex;justify-content:center;">
+        <img
+          [src]="'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=' + encodeURIComponent(qrResult()!.url!)"
+          alt="QR Code"
+          width="200"
+          height="200"
+          style="border-radius:8px;border:1px solid #e0e0e0;" />
+      </div>
+      <div style="font-size:12px;color:#555;margin-bottom:16px;">
+        <div><strong>{{ 'generate-qr.batch-lbl' | translate }}</strong> {{ selectedBatchId }}</div>
+        <div style="margin-top:4px;">
+          <strong>{{ 'generate-qr.url-lbl' | translate }}</strong>
+          <code style="font-size:11px;">{{ qrResult()!.url }}</code>
+        </div>
+        <div style="margin-top:4px;">
+          <strong>{{ 'generate-qr.expires-lbl' | translate }}</strong> {{ qrResult()!.expiresAt | date:'dd/MM/yyyy HH:mm' }}
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+        <button type="button" class="ot-btn" (click)="onReset()">{{ 'generate-qr.btn-another' | translate }}</button>
+      </div>
+    </div>
+  }
+
+  <!-- QR error result -->
+  @if (qrResult() && !qrResult()!.success) {
+    <div class="ot-card">
+      <div class="alert-box alert-danger" role="alert">
+        <strong>&#10005; Error:</strong> {{ qrResult()!.error }}
+      </div>
+      <button type="button" class="ot-btn" (click)="qrResult.set(null)">{{ 'generate-qr.btn-retry' | translate }}</button>
+    </div>
+  }
+
+  <!-- Empty state -->
+  @if (batches().length === 0) {
+    <div class="alert-box alert-info" role="status">
+      {{ 'generate-qr.empty-state' | translate }}
+    </div>
+  }
+</section>

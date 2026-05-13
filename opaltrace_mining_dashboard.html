@@ -1,0 +1,865 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif}
+:root{
+  --g:#2D6A5A;--g2:#1e4d40;--o:#E8652A;--o2:#f07a45;
+  --be:#F5E6C8;--be2:#e8d4a8;
+  --r:12px;--rs:8px;
+}
+.shell{background:var(--color-background-tertiary);border-radius:16px;overflow:hidden;border:0.5px solid var(--color-border-tertiary)}
+.topbar{background:var(--g);display:flex;align-items:center;justify-content:space-between;padding:10px 16px}
+.topbar-logo{display:flex;align-items:center;gap:8px}
+.gem{width:28px;height:28px;border-radius:50%;background:var(--be);display:flex;align-items:center;justify-content:center}
+.gem i{color:var(--g);font-size:13px}
+.logo-t{color:#fff;font-size:12px;font-weight:500;line-height:1.2}
+.logo-t span{font-size:10px;color:rgba(255,255,255,0.65);display:block}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.offline-badge{background:rgba(232,101,42,0.25);border:1px solid var(--o);border-radius:20px;padding:3px 10px;display:flex;align-items:center;gap:5px;cursor:pointer}
+.offline-badge i{color:var(--o);font-size:12px}
+.offline-badge span{color:var(--o);font-size:11px;font-weight:500}
+.user-chip{background:rgba(255,255,255,0.15);border-radius:20px;padding:3px 10px 3px 4px;display:flex;align-items:center;gap:6px}
+.user-av{width:22px;height:22px;border-radius:50%;background:var(--be);display:flex;align-items:center;justify-content:center}
+.user-av i{color:var(--g);font-size:11px}
+.user-chip span{color:#fff;font-size:11px}
+
+.layout{display:flex;min-height:580px}
+.sidebar{width:180px;background:var(--color-background-primary);border-right:0.5px solid var(--color-border-tertiary);flex-shrink:0;padding:12px 0}
+.nav-section{padding:0 12px;margin-bottom:4px;font-size:10px;color:var(--color-text-secondary);font-weight:500;letter-spacing:0.04em;margin-top:12px}
+.nav-item{display:flex;align-items:center;gap:8px;padding:8px 14px;cursor:pointer;border-radius:0;font-size:12px;color:var(--color-text-secondary);border-left:3px solid transparent;transition:all 0.1s}
+.nav-item:hover{background:var(--color-background-secondary);color:var(--color-text-primary)}
+.nav-item.active{background:#e8f3ef;color:var(--g);border-left-color:var(--g);font-weight:500}
+.nav-item i{font-size:15px;flex-shrink:0}
+.nav-badge{margin-left:auto;background:#fef3ee;color:var(--o);border-radius:10px;padding:1px 7px;font-size:10px;font-weight:500}
+.nav-badge.red{background:#fef0f0;color:#c53030}
+
+.main{flex:1;overflow:hidden}
+.view{display:none;padding:20px;height:100%}
+.view.active{display:block}
+
+.page-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px}
+.page-title{font-size:16px;font-weight:500;color:var(--color-text-primary)}
+.page-sub{font-size:12px;color:var(--color-text-secondary);margin-top:2px}
+.btn-primary{background:var(--o);color:#fff;border:none;padding:8px 14px;border-radius:var(--rs);font-size:12px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn-primary:hover{background:var(--o2)}
+.btn-outline{background:transparent;color:var(--color-text-secondary);border:0.5px solid var(--color-border-secondary);padding:8px 14px;border-radius:var(--rs);font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn-outline:hover{background:var(--color-background-secondary)}
+
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
+.stat-card{background:var(--color-background-secondary);border-radius:var(--rs);padding:12px}
+.stat-val{font-size:20px;font-weight:500;color:var(--color-text-primary)}
+.stat-label{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+.stat-delta{font-size:10px;margin-top:4px;display:flex;align-items:center;gap:3px}
+.delta-up{color:#1a7a4a}
+.delta-warn{color:#c47d0a}
+
+.table-wrap{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--r);overflow:hidden}
+.table-toolbar{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.table-search{display:flex;align-items:center;gap:6px;background:var(--color-background-secondary);border-radius:6px;padding:5px 10px;flex:1;max-width:220px}
+.table-search i{font-size:14px;color:var(--color-text-secondary)}
+.table-search input{border:none;background:transparent;font-size:12px;color:var(--color-text-primary);width:100%;outline:none}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th{font-size:11px;font-weight:500;color:var(--color-text-secondary);padding:8px 12px;text-align:left;border-bottom:0.5px solid var(--color-border-tertiary);background:var(--color-background-secondary)}
+td{font-size:12px;color:var(--color-text-primary);padding:9px 12px;border-bottom:0.5px solid var(--color-border-tertiary)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--color-background-secondary)}
+
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:500}
+.badge-green{background:#e8f3ef;color:#085041}
+.badge-orange{background:#fef3ee;color:#7a3010}
+.badge-blue{background:#e6f1fb;color:#0c447c}
+.badge-red{background:#fef0f0;color:#7a1f1f}
+.badge-gray{background:var(--color-background-secondary);color:var(--color-text-secondary)}
+
+.action-btn{background:transparent;border:none;cursor:pointer;padding:4px 6px;border-radius:4px;color:var(--color-text-secondary);font-size:13px}
+.action-btn:hover{background:var(--color-background-secondary);color:var(--color-text-primary)}
+
+.form-section{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--r);padding:16px;margin-bottom:14px}
+.form-section-title{font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.form-section-title i{font-size:15px;color:var(--g)}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fgrid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.fg{display:flex;flex-direction:column;gap:4px}
+.fg.full{grid-column:1/-1}
+.flabel{font-size:11px;color:var(--color-text-secondary);font-weight:500}
+.finput{padding:7px 10px;border-radius:6px;border:0.5px solid var(--color-border-secondary);font-size:12px;color:var(--color-text-primary);background:var(--color-background-primary);width:100%}
+.finput:focus{outline:none;border-color:var(--g)}
+.fselect{padding:7px 10px;border-radius:6px;border:0.5px solid var(--color-border-secondary);font-size:12px;color:var(--color-text-primary);background:var(--color-background-primary);width:100%}
+
+.offline-banner{background:#fef3ee;border:1px solid #f5c4a0;border-radius:var(--rs);padding:10px 14px;display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.offline-banner i{color:var(--o);font-size:18px;flex-shrink:0}
+.offline-banner-text{font-size:12px;color:#7a3010}
+.offline-banner-text strong{font-weight:500}
+.sync-btn{margin-left:auto;background:var(--o);color:#fff;border:none;padding:5px 12px;border-radius:6px;font-size:11px;font-weight:500;cursor:pointer;white-space:nowrap}
+
+.qr-container{display:flex;gap:16px;align-items:flex-start}
+.qr-box{width:140px;height:140px;border:1.5px dashed var(--color-border-secondary);border-radius:var(--rs);display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;background:var(--color-background-secondary)}
+.qr-box i{font-size:48px;color:var(--color-text-secondary);margin-bottom:6px}
+.qr-box span{font-size:10px;color:var(--color-text-secondary);text-align:center}
+.qr-box.ready{border-color:var(--g);border-style:solid;background:#e8f3ef}
+.qr-box.ready i{color:var(--g)}
+.qr-info{flex:1}
+.qr-field{margin-bottom:10px}
+.qr-field-label{font-size:10px;color:var(--color-text-secondary);margin-bottom:2px}
+.qr-field-val{font-size:12px;color:var(--color-text-primary);font-weight:500}
+.qr-field-mono{font-size:11px;color:var(--g);font-family:monospace;background:var(--color-background-secondary);padding:3px 7px;border-radius:4px;display:inline-block}
+
+.anomaly-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--r);padding:14px;margin-bottom:10px;display:flex;gap:12px;align-items:flex-start}
+.anomaly-icon{width:36px;height:36px;border-radius:var(--rs);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.anomaly-icon.warn{background:#fef3ee}
+.anomaly-icon.warn i{color:var(--o);font-size:18px}
+.anomaly-icon.crit{background:#fef0f0}
+.anomaly-icon.crit i{color:#c53030;font-size:18px}
+.anomaly-icon.ok{background:#e8f3ef}
+.anomaly-icon.ok i{color:var(--g);font-size:18px}
+.anomaly-body{flex:1}
+.anomaly-title{font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:3px}
+.anomaly-sub{font-size:11px;color:var(--color-text-secondary);line-height:1.5}
+.anomaly-meta{display:flex;align-items:center;gap:8px;margin-top:6px}
+.anomaly-actions{display:flex;gap:6px;margin-top:0}
+
+.transfer-step{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.transfer-step:last-child{border-bottom:none}
+.step-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.step-dot.done{background:#e8f3ef}
+.step-dot.done i{color:var(--g);font-size:13px}
+.step-dot.active{background:#fef3ee}
+.step-dot.active i{color:var(--o);font-size:13px}
+.step-dot.pending{background:var(--color-background-secondary)}
+.step-dot.pending i{color:var(--color-text-secondary);font-size:13px}
+.step-body-title{font-size:13px;font-weight:500;color:var(--color-text-primary)}
+.step-body-sub{font-size:11px;color:var(--color-text-secondary);margin-top:2px;line-height:1.5}
+.step-time{font-size:10px;color:var(--color-text-secondary);margin-top:4px}
+</style>
+
+<h2 class="sr-only">Panel completo de Empresa Minera en OpalTrace — módulos de lotes, registro, QR, anomalías y cadena de custodia</h2>
+
+<div class="shell">
+  <div class="topbar">
+    <div class="topbar-logo">
+      <div class="gem"><i class="ti ti-diamond" aria-hidden="true"></i></div>
+      <div class="logo-t">OpalTrace <span>BY MINEX · Empresa Minera</span></div>
+    </div>
+    <div class="topbar-right">
+      <div class="offline-badge" onclick="toggleOffline()" title="Estado de conexión">
+        <i class="ti ti-wifi-off" aria-hidden="true" id="offline-icon"></i>
+        <span id="offline-label">3 en cola</span>
+      </div>
+      <div class="user-chip">
+        <div class="user-av"><i class="ti ti-user" aria-hidden="true"></i></div>
+        <span>Supervisor Minero</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="layout">
+    <nav class="sidebar" aria-label="Navegación principal">
+      <div class="nav-section">General</div>
+      <div class="nav-item active" onclick="showView('dashboard')" id="nav-dashboard">
+        <i class="ti ti-home" aria-hidden="true"></i> Inicio
+      </div>
+
+      <div class="nav-section">Operaciones</div>
+      <div class="nav-item" onclick="showView('lotes')" id="nav-lotes">
+        <i class="ti ti-packages" aria-hidden="true"></i> Mis lotes
+        <span class="nav-badge">12</span>
+      </div>
+      <div class="nav-item" onclick="showView('registro')" id="nav-registro">
+        <i class="ti ti-plus" aria-hidden="true"></i> Registrar lote
+      </div>
+      <div class="nav-item" onclick="showView('qr')" id="nav-qr">
+        <i class="ti ti-qrcode" aria-hidden="true"></i> Generar QR
+      </div>
+      <div class="nav-item" onclick="showView('custodia')" id="nav-custodia">
+        <i class="ti ti-transfer" aria-hidden="true"></i> Cadena custodia
+      </div>
+
+      <div class="nav-section">Supervisión</div>
+      <div class="nav-item" onclick="showView('anomalias')" id="nav-anomalias">
+        <i class="ti ti-alert-triangle" aria-hidden="true"></i> Anomalías
+        <span class="nav-badge red">2</span>
+      </div>
+      <div class="nav-item" onclick="showView('offline')" id="nav-offline">
+        <i class="ti ti-cloud-upload" aria-hidden="true"></i> Sincronización
+        <span class="nav-badge">3</span>
+      </div>
+
+      <div class="nav-section">Cuenta</div>
+      <div class="nav-item" id="nav-config">
+        <i class="ti ti-settings" aria-hidden="true"></i> Configuración
+      </div>
+    </nav>
+
+    <div class="main">
+
+      <!-- DASHBOARD -->
+      <div class="view active" id="view-dashboard">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Bienvenido, Carlos Quispe</div>
+            <div class="page-sub">Minera Andina SAC · Zona Cajamarca Norte · Hoy, 7 mayo 2026</div>
+          </div>
+          <button class="btn-primary" onclick="showView('registro')">
+            <i class="ti ti-plus" aria-hidden="true"></i> Nuevo lote
+          </button>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-val">12</div>
+            <div class="stat-label">Lotes activos</div>
+            <div class="stat-delta delta-up"><i class="ti ti-trending-up" style="font-size:11px" aria-hidden="true"></i> +3 esta semana</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val">4</div>
+            <div class="stat-label">En tránsito</div>
+            <div class="stat-delta delta-warn"><i class="ti ti-clock" style="font-size:11px" aria-hidden="true"></i> 1 sin actualizar</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val">8</div>
+            <div class="stat-label">QR generados</div>
+            <div class="stat-delta delta-up"><i class="ti ti-check" style="font-size:11px" aria-hidden="true"></i> Todos válidos</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val" style="color:#c53030">2</div>
+            <div class="stat-label">Anomalías activas</div>
+            <div class="stat-delta" style="color:#c53030"><i class="ti ti-alert-triangle" style="font-size:11px" aria-hidden="true"></i> Requieren atención</div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <div class="table-toolbar">
+            <span style="font-size:13px;font-weight:500;color:var(--color-text-primary)">Actividad reciente</span>
+            <button class="btn-outline" onclick="showView('lotes')"><i class="ti ti-external-link" aria-hidden="true"></i> Ver todos</button>
+          </div>
+          <table>
+            <thead>
+              <tr><th style="width:110px">ID Lote</th><th>Mineral</th><th>Peso</th><th>Estado</th><th>Últ. evento</th><th style="width:60px"></th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="qr-field-mono">OT-2026-0041</span></td>
+                <td>Oro</td><td>240 kg</td>
+                <td><span class="badge badge-green"><i class="ti ti-circle-check" style="font-size:10px" aria-hidden="true"></i> En origen</span></td>
+                <td style="color:var(--color-text-secondary)">hace 2h</td>
+                <td><button class="action-btn" onclick="showView('qr')" title="Generar QR"><i class="ti ti-qrcode" aria-hidden="true"></i></button></td>
+              </tr>
+              <tr>
+                <td><span class="qr-field-mono">OT-2026-0040</span></td>
+                <td>Plata</td><td>180 kg</td>
+                <td><span class="badge badge-blue"><i class="ti ti-truck" style="font-size:10px" aria-hidden="true"></i> En tránsito</span></td>
+                <td style="color:var(--color-text-secondary)">hace 5h</td>
+                <td><button class="action-btn" onclick="showView('custodia')" title="Ver custodia"><i class="ti ti-transfer" aria-hidden="true"></i></button></td>
+              </tr>
+              <tr>
+                <td><span class="qr-field-mono">OT-2026-0039</span></td>
+                <td>Cobre</td><td>520 kg</td>
+                <td><span class="badge badge-red"><i class="ti ti-lock" style="font-size:10px" aria-hidden="true"></i> Bloqueado</span></td>
+                <td style="color:var(--color-text-secondary)">hace 8h</td>
+                <td><button class="action-btn" onclick="showView('anomalias')" title="Ver anomalía"><i class="ti ti-alert-triangle" aria-hidden="true"></i></button></td>
+              </tr>
+              <tr>
+                <td><span class="qr-field-mono">OT-2026-0038</span></td>
+                <td>Oro</td><td>310 kg</td>
+                <td><span class="badge badge-orange"><i class="ti ti-building-factory" style="font-size:10px" aria-hidden="true"></i> En planta</span></td>
+                <td style="color:var(--color-text-secondary)">ayer</td>
+                <td><button class="action-btn" title="Ver detalle"><i class="ti ti-eye" aria-hidden="true"></i></button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- LOTES -->
+      <div class="view" id="view-lotes">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Mis lotes</div>
+            <div class="page-sub">Todos los lotes registrados por Minera Andina SAC</div>
+          </div>
+          <button class="btn-primary" onclick="showView('registro')"><i class="ti ti-plus" aria-hidden="true"></i> Nuevo lote</button>
+        </div>
+        <div class="table-wrap">
+          <div class="table-toolbar">
+            <div class="table-search">
+              <i class="ti ti-search" aria-hidden="true"></i>
+              <input type="text" placeholder="Buscar por ID, mineral...">
+            </div>
+            <div style="display:flex;gap:6px">
+              <select class="fselect" style="width:auto;font-size:11px;padding:5px 8px">
+                <option>Todos los estados</option>
+                <option>En origen</option>
+                <option>En tránsito</option>
+                <option>En planta</option>
+                <option>Bloqueado</option>
+                <option>Certificado</option>
+              </select>
+              <select class="fselect" style="width:auto;font-size:11px;padding:5px 8px">
+                <option>Todos los minerales</option>
+                <option>Oro</option>
+                <option>Plata</option>
+                <option>Cobre</option>
+              </select>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr><th style="width:110px">ID Lote</th><th>Mineral</th><th>Peso</th><th>Zona extracción</th><th>Estado</th><th>Fecha registro</th><th style="width:72px">Acciones</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><span class="qr-field-mono">OT-2026-0041</span></td><td>Oro</td><td>240 kg</td><td>Cajamarca Norte</td><td><span class="badge badge-green">En origen</span></td><td style="color:var(--color-text-secondary)">07/05/2026</td><td><button class="action-btn" onclick="showView('qr')" title="QR"><i class="ti ti-qrcode" aria-hidden="true"></i></button><button class="action-btn" title="Ver"><i class="ti ti-eye" aria-hidden="true"></i></button></td></tr>
+              <tr><td><span class="qr-field-mono">OT-2026-0040</span></td><td>Plata</td><td>180 kg</td><td>Cajamarca Sur</td><td><span class="badge badge-blue">En tránsito</span></td><td style="color:var(--color-text-secondary)">07/05/2026</td><td><button class="action-btn" onclick="showView('custodia')" title="Custodia"><i class="ti ti-transfer" aria-hidden="true"></i></button><button class="action-btn" title="Ver"><i class="ti ti-eye" aria-hidden="true"></i></button></td></tr>
+              <tr><td><span class="qr-field-mono">OT-2026-0039</span></td><td>Cobre</td><td>520 kg</td><td>Cajamarca Norte</td><td><span class="badge badge-red">Bloqueado</span></td><td style="color:var(--color-text-secondary)">06/05/2026</td><td><button class="action-btn" onclick="showView('anomalias')" title="Anomalía"><i class="ti ti-alert-triangle" aria-hidden="true"></i></button><button class="action-btn" title="Ver"><i class="ti ti-eye" aria-hidden="true"></i></button></td></tr>
+              <tr><td><span class="qr-field-mono">OT-2026-0038</span></td><td>Oro</td><td>310 kg</td><td>La Libertad</td><td><span class="badge badge-orange">En planta</span></td><td style="color:var(--color-text-secondary)">05/05/2026</td><td><button class="action-btn" title="Ver"><i class="ti ti-eye" aria-hidden="true"></i></button></td></tr>
+              <tr><td><span class="qr-field-mono">OT-2026-0035</span></td><td>Oro</td><td>155 kg</td><td>Cajamarca Norte</td><td><span class="badge badge-green" style="background:#e8f3ef;color:#085041">Certificado <i class="ti ti-shield-check" style="font-size:10px" aria-hidden="true"></i></span></td><td style="color:var(--color-text-secondary)">01/05/2026</td><td><button class="action-btn" title="Ver certificado"><i class="ti ti-certificate" aria-hidden="true"></i></button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- REGISTRO DE LOTE -->
+      <div class="view" id="view-registro">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Registrar nuevo lote</div>
+            <div class="page-sub">US12 · El sistema validará el origen geográfico automáticamente</div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn-outline" onclick="showView('lotes')">Cancelar</button>
+            <button class="btn-primary" onclick="submitLote()"><i class="ti ti-shield-check" aria-hidden="true"></i> Registrar lote</button>
+          </div>
+        </div>
+
+        <div id="lote-success" style="display:none;background:#e8f3ef;border:1px solid #9FE1CB;border-radius:var(--rs);padding:12px 16px;margin-bottom:14px;display:none;">
+          <div style="display:flex;align-items:center;gap:8px">
+            <i class="ti ti-circle-check" style="color:var(--g);font-size:18px" aria-hidden="true"></i>
+            <div>
+              <div style="font-size:13px;font-weight:500;color:#085041">Lote registrado — ID generado: <span style="font-family:monospace">OT-2026-0042</span></div>
+              <div style="font-size:11px;color:#0F6E56;margin-top:2px">Estado: En Origen · Evento MineralExtracted registrado · Listo para generar QR</div>
+            </div>
+          </div>
+        </div>
+        <div id="lote-error" style="display:none;background:#fef0f0;border:1px solid #F09595;border-radius:var(--rs);padding:12px 16px;margin-bottom:14px;">
+          <div style="display:flex;align-items:center;gap:8px">
+            <i class="ti ti-alert-circle" style="color:#c53030;font-size:18px" aria-hidden="true"></i>
+            <div>
+              <div style="font-size:13px;font-weight:500;color:#7a1f1f">Origen no autorizado</div>
+              <div style="font-size:11px;color:#A32D2D;margin-top:2px">Las coordenadas ingresadas no corresponden a ninguna zona de extracción autorizada. El lote no fue registrado.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title"><i class="ti ti-map-pin" aria-hidden="true"></i> Datos de origen y geolocalización</div>
+          <div class="fgrid">
+            <div class="fg">
+              <div class="flabel">Zona de extracción</div>
+              <select class="fselect" id="zona-select">
+                <option value="">Seleccionar zona autorizada</option>
+                <option value="ok">Cajamarca Norte — Zona A (autorizada)</option>
+                <option value="ok">Cajamarca Sur — Zona B (autorizada)</option>
+                <option value="ok">La Libertad — Zona C (autorizada)</option>
+                <option value="err">Coordenadas manuales (no autorizado)</option>
+              </select>
+            </div>
+            <div class="fg">
+              <div class="flabel">Coordenadas GPS capturadas</div>
+              <input class="finput" type="text" value="-7.1620° S, -78.5127° W" readonly style="color:var(--color-text-secondary)">
+            </div>
+            <div class="fg">
+              <div class="flabel">Fecha y hora de extracción</div>
+              <input class="finput" type="datetime-local" value="2026-05-07T09:30">
+            </div>
+            <div class="fg">
+              <div class="flabel">Operador a cargo</div>
+              <input class="finput" type="text" value="Carlos Quispe" readonly style="color:var(--color-text-secondary)">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title"><i class="ti ti-package" aria-hidden="true"></i> Características del mineral</div>
+          <div class="fgrid3">
+            <div class="fg">
+              <div class="flabel">Tipo de mineral</div>
+              <select class="fselect">
+                <option>Oro</option><option>Plata</option><option>Cobre</option><option>Zinc</option>
+              </select>
+            </div>
+            <div class="fg">
+              <div class="flabel">Peso bruto (kg)</div>
+              <input class="finput" type="number" placeholder="Ej: 240" min="1">
+            </div>
+            <div class="fg">
+              <div class="flabel">Ley estimada (%)</div>
+              <input class="finput" type="number" placeholder="Ej: 18.5" step="0.1">
+            </div>
+            <div class="fg full">
+              <div class="flabel">Método de extracción</div>
+              <select class="fselect">
+                <option>Extracción a tajo abierto</option>
+                <option>Minería subterránea</option>
+                <option>Minería artesanal certificada</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title"><i class="ti ti-leaf" aria-hidden="true"></i> Prácticas ESG declaradas</div>
+          <div class="fgrid">
+            <div class="fg">
+              <div class="flabel">Permiso ambiental N°</div>
+              <input class="finput" type="text" placeholder="Ej: PA-2026-0041">
+            </div>
+            <div class="fg">
+              <div class="flabel">Empresa fiscalizadora</div>
+              <input class="finput" type="text" placeholder="Entidad supervisora">
+            </div>
+            <div class="fg full">
+              <div class="flabel">Evidencia fotográfica (opcional)</div>
+              <div style="border:0.5px dashed var(--color-border-secondary);border-radius:6px;padding:14px;text-align:center;cursor:pointer;background:var(--color-background-secondary)">
+                <i class="ti ti-cloud-upload" style="font-size:20px;color:var(--color-text-secondary)" aria-hidden="true"></i>
+                <div style="font-size:11px;color:var(--color-text-secondary);margin-top:4px">Arrastra o haz clic para subir fotos del lote</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="background:var(--color-background-secondary);border-radius:var(--rs);padding:12px 14px;font-size:11px;color:var(--color-text-secondary);line-height:1.6">
+          <i class="ti ti-info-circle" style="vertical-align:-2px;margin-right:4px" aria-hidden="true"></i>
+          Al registrar este lote se generará automáticamente un ID único, se disparará el evento <strong>MineralExtracted</strong> en el historial de trazabilidad y el lote quedará en estado <strong>En Origen</strong>, habilitado para generar QR.
+        </div>
+      </div>
+
+      <!-- GENERACIÓN QR -->
+      <div class="view" id="view-qr">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Generar código QR</div>
+            <div class="page-sub">US17 · Solo disponible para lotes en estado "En Origen" sin anomalías activas</div>
+          </div>
+        </div>
+
+        <div class="form-section" style="margin-bottom:14px">
+          <div class="form-section-title"><i class="ti ti-search" aria-hidden="true"></i> Seleccionar lote</div>
+          <div class="fgrid">
+            <div class="fg">
+              <div class="flabel">ID de lote</div>
+              <select class="fselect" id="qr-lote-select" onchange="updateQR()">
+                <option value="">Seleccionar lote...</option>
+                <option value="ok">OT-2026-0041 · Oro · 240 kg · En Origen</option>
+                <option value="blocked">OT-2026-0039 · Cobre · 520 kg · Bloqueado</option>
+                <option value="transit">OT-2026-0040 · Plata · 180 kg · En Tránsito</option>
+              </select>
+            </div>
+            <div class="fg">
+              <div class="flabel">O ingresar ID manualmente</div>
+              <input class="finput" type="text" placeholder="OT-2026-XXXX">
+            </div>
+          </div>
+        </div>
+
+        <div id="qr-ok" style="display:none">
+          <div class="form-section">
+            <div class="form-section-title"><i class="ti ti-qrcode" aria-hidden="true"></i> QR generado con firma digital</div>
+            <div class="qr-container">
+              <div class="qr-box ready">
+                <i class="ti ti-qrcode" aria-hidden="true"></i>
+                <span>QR firmado<br>digitalmente</span>
+              </div>
+              <div class="qr-info">
+                <div class="qr-field">
+                  <div class="qr-field-label">ID de lote vinculado</div>
+                  <div class="qr-field-mono">OT-2026-0041</div>
+                </div>
+                <div class="qr-field">
+                  <div class="qr-field-label">Firma digital</div>
+                  <div class="qr-field-mono">SHA-256 · a3f9c2...</div>
+                </div>
+                <div class="qr-field">
+                  <div class="qr-field-label">Estado al generar</div>
+                  <span class="badge badge-green"><i class="ti ti-circle-check" style="font-size:10px" aria-hidden="true"></i> En Origen · Trazabilidad íntegra</span>
+                </div>
+                <div class="qr-field">
+                  <div class="qr-field-label">Eventos incluidos</div>
+                  <div class="qr-field-val" style="font-size:11px">MineralExtracted → GPS verificado → Zona autorizada</div>
+                </div>
+                <div style="display:flex;gap:8px;margin-top:10px">
+                  <button class="btn-primary" style="flex:1"><i class="ti ti-download" aria-hidden="true"></i> Descargar QR</button>
+                  <button class="btn-outline"><i class="ti ti-printer" aria-hidden="true"></i> Imprimir</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="qr-blocked" style="display:none">
+          <div style="background:#fef0f0;border:1px solid #F09595;border-radius:var(--rs);padding:14px 16px">
+            <div style="display:flex;align-items:flex-start;gap:10px">
+              <i class="ti ti-lock" style="color:#c53030;font-size:20px;flex-shrink:0" aria-hidden="true"></i>
+              <div>
+                <div style="font-size:13px;font-weight:500;color:#7a1f1f">QR no disponible — lote bloqueado</div>
+                <div style="font-size:11px;color:#A32D2D;margin-top:4px;line-height:1.6">El lote OT-2026-0039 tiene una anomalía activa (AnomalyDetected). No es posible generar QR hasta que el Administrador MINEX resuelva y desbloquee el lote.</div>
+                <button class="btn-outline" style="margin-top:10px;font-size:11px" onclick="showView('anomalias')"><i class="ti ti-arrow-right" aria-hidden="true"></i> Ver anomalía activa</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="qr-transit" style="display:none">
+          <div style="background:#fef3ee;border:1px solid #f5c4a0;border-radius:var(--rs);padding:14px 16px">
+            <div style="display:flex;align-items:flex-start;gap:10px">
+              <i class="ti ti-info-circle" style="color:var(--o);font-size:20px;flex-shrink:0" aria-hidden="true"></i>
+              <div>
+                <div style="font-size:13px;font-weight:500;color:#7a3010">QR ya generado para este lote</div>
+                <div style="font-size:11px;color:#854F0B;margin-top:4px;line-height:1.6">El lote OT-2026-0040 ya tiene un QR vigente y está en estado "En Tránsito". Para generar QR el lote debe estar en estado "En Origen".</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="qr-empty" style="padding:32px;text-align:center;color:var(--color-text-secondary)">
+          <i class="ti ti-qrcode" style="font-size:40px;margin-bottom:8px;display:block" aria-hidden="true"></i>
+          <div style="font-size:13px">Selecciona un lote para generar su código QR</div>
+        </div>
+      </div>
+
+      <!-- CADENA DE CUSTODIA -->
+      <div class="view" id="view-custodia">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Cadena de custodia</div>
+            <div class="page-sub">US18 · US19 · Historial de transferencias del lote OT-2026-0040</div>
+          </div>
+          <span class="badge badge-blue" style="padding:6px 12px;font-size:11px"><i class="ti ti-truck" aria-hidden="true"></i> En tránsito</span>
+        </div>
+
+        <div style="display:flex;gap:14px;margin-bottom:16px">
+          <div style="flex:1;background:var(--color-background-secondary);border-radius:var(--rs);padding:12px">
+            <div style="font-size:10px;color:var(--color-text-secondary);margin-bottom:4px">ID de lote</div>
+            <div class="qr-field-mono">OT-2026-0040</div>
+          </div>
+          <div style="flex:1;background:var(--color-background-secondary);border-radius:var(--rs);padding:12px">
+            <div style="font-size:10px;color:var(--color-text-secondary);margin-bottom:4px">Mineral</div>
+            <div style="font-size:13px;font-weight:500;color:var(--color-text-primary)">Plata · 180 kg</div>
+          </div>
+          <div style="flex:1;background:var(--color-background-secondary);border-radius:var(--rs);padding:12px">
+            <div style="font-size:10px;color:var(--color-text-secondary);margin-bottom:4px">Último GPS</div>
+            <div style="font-size:12px;color:var(--color-text-primary)">-7.2841°, -78.5012°</div>
+          </div>
+          <div style="flex:1;background:var(--color-background-secondary);border-radius:var(--rs);padding:12px">
+            <div style="font-size:10px;color:var(--color-text-secondary);margin-bottom:4px">Tiempo en tránsito</div>
+            <div style="font-size:13px;font-weight:500;color:#c47d0a">5h 20min</div>
+          </div>
+        </div>
+
+        <div class="table-wrap" style="padding:14px 16px">
+          <div style="font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:14px">Historial de eventos</div>
+          <div class="transfer-step">
+            <div class="step-dot done"><i class="ti ti-circle-check" aria-hidden="true"></i></div>
+            <div>
+              <div class="step-body-title">MineralExtracted — Registro en origen</div>
+              <div class="step-body-sub">Cajamarca Sur · Zona B autorizada · Carlos Quispe (Operador)</div>
+              <div class="step-time">07/05/2026, 04:10 AM · GPS: -7.1620°, -78.5127°</div>
+            </div>
+          </div>
+          <div class="transfer-step">
+            <div class="step-dot done"><i class="ti ti-circle-check" aria-hidden="true"></i></div>
+            <div>
+              <div class="step-body-title">QR generado con firma digital</div>
+              <div class="step-body-sub">Firma SHA-256 · Trazabilidad íntegra verificada</div>
+              <div class="step-time">07/05/2026, 04:35 AM</div>
+            </div>
+          </div>
+          <div class="transfer-step">
+            <div class="step-dot active"><i class="ti ti-truck" aria-hidden="true"></i></div>
+            <div>
+              <div class="step-body-title">TransportStarted — Custodia transferida</div>
+              <div class="step-body-sub">Transportista: Luis Mendoza · Placa: ABC-456 · GPS recepción verificado</div>
+              <div class="step-time">07/05/2026, 06:15 AM · GPS: -7.2841°, -78.5012° · <span style="color:#c47d0a">última act. hace 5h</span></div>
+            </div>
+          </div>
+          <div class="transfer-step">
+            <div class="step-dot pending"><i class="ti ti-building-factory" aria-hidden="true"></i></div>
+            <div>
+              <div class="step-body-title">BatchReceived — Recepción en refinería</div>
+              <div class="step-body-sub" style="color:var(--color-text-secondary)">Pendiente · Refinería Andina Procesadora SAC</div>
+              <div class="step-time" style="color:var(--color-text-secondary)">Esperando confirmación</div>
+            </div>
+          </div>
+          <div class="transfer-step">
+            <div class="step-dot pending"><i class="ti ti-diamond" aria-hidden="true"></i></div>
+            <div>
+              <div class="step-body-title">Procesamiento y certificación</div>
+              <div class="step-body-sub" style="color:var(--color-text-secondary)">Pendiente · Cadena de herencia de trazabilidad</div>
+              <div class="step-time" style="color:var(--color-text-secondary)">—</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:14px;background:#fef3ee;border:1px solid #f5c4a0;border-radius:var(--rs);padding:10px 14px;display:flex;align-items:center;gap:10px">
+          <i class="ti ti-clock" style="color:var(--o);font-size:16px" aria-hidden="true"></i>
+          <div style="font-size:12px;color:#7a3010">El transportista no registra ubicación hace 5h. El tiempo máximo para esta ruta es 6h. <strong>Se generará alerta automática en 40 min.</strong></div>
+        </div>
+      </div>
+
+      <!-- ANOMALÍAS -->
+      <div class="view" id="view-anomalias">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Anomalías y alertas</div>
+            <div class="page-sub">US15 · US16 · 2 anomalías activas requieren atención</div>
+          </div>
+          <button class="btn-primary" onclick="reportAnomaly()"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Reportar anomalía</button>
+        </div>
+
+        <div id="anomaly-report-form" style="display:none;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--r);padding:16px;margin-bottom:14px">
+          <div style="font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:12px;display:flex;align-items:center;gap:6px">
+            <i class="ti ti-alert-triangle" style="color:var(--o)" aria-hidden="true"></i> Reportar nueva anomalía
+          </div>
+          <div class="fgrid" style="margin-bottom:10px">
+            <div class="fg">
+              <div class="flabel">Lote afectado</div>
+              <select class="fselect">
+                <option>OT-2026-0041 · Oro · En Origen</option>
+                <option>OT-2026-0040 · Plata · En Tránsito</option>
+              </select>
+            </div>
+            <div class="fg">
+              <div class="flabel">Tipo de anomalía</div>
+              <select class="fselect">
+                <option>Discrepancia de peso</option>
+                <option>Material comprometido</option>
+                <option>Irregularidad documental</option>
+                <option>Otro</option>
+              </select>
+            </div>
+            <div class="fg full">
+              <div class="flabel">Descripción detallada</div>
+              <textarea class="finput" style="height:64px;resize:none" placeholder="Describe la anomalía detectada..."></textarea>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn-primary" onclick="submitAnomaly()"><i class="ti ti-shield-x" aria-hidden="true"></i> Reportar y bloquear lote</button>
+            <button class="btn-outline" onclick="document.getElementById('anomaly-report-form').style.display='none'">Cancelar</button>
+          </div>
+        </div>
+
+        <div id="anomaly-submitted" style="display:none;background:#fef3ee;border:1px solid #f5c4a0;border-radius:var(--rs);padding:12px 16px;margin-bottom:14px">
+          <div style="display:flex;align-items:center;gap:8px">
+            <i class="ti ti-lock" style="color:var(--o);font-size:18px" aria-hidden="true"></i>
+            <div style="font-size:13px;font-weight:500;color:#7a3010">Lote bloqueado — Evento AnomalyDetected registrado. Administrador MINEX notificado.</div>
+          </div>
+        </div>
+
+        <div class="anomaly-card">
+          <div class="anomaly-icon crit"><i class="ti ti-scale-off" aria-hidden="true"></i></div>
+          <div class="anomaly-body">
+            <div class="anomaly-title">Discrepancia de peso — OT-2026-0039</div>
+            <div class="anomaly-sub">Peso registrado en origen: 520 kg · Peso declarado en recepción: 498 kg · Diferencia: 22 kg (4.2%) — supera el margen de tolerancia del 2%.</div>
+            <div class="anomaly-meta">
+              <span class="badge badge-red">Bloqueado</span>
+              <span style="font-size:10px;color:var(--color-text-secondary)">Detectado: 06/05/2026 · 11:32 AM</span>
+              <span style="font-size:10px;color:var(--color-text-secondary)">Cobre · 520 kg</span>
+            </div>
+            <div class="anomaly-actions" style="margin-top:8px">
+              <button class="btn-outline" style="font-size:11px;padding:5px 10px"><i class="ti ti-eye" aria-hidden="true"></i> Ver historial</button>
+              <button class="btn-outline" style="font-size:11px;padding:5px 10px;color:#c53030;border-color:#F09595"><i class="ti ti-mail" aria-hidden="true"></i> Escalar a Admin</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="anomaly-card">
+          <div class="anomaly-icon warn"><i class="ti ti-clock" aria-hidden="true"></i></div>
+          <div class="anomaly-body">
+            <div class="anomaly-title">Tiempo excesivo sin actualización GPS — OT-2026-0040</div>
+            <div class="anomaly-sub">El lote en tránsito no registra actualización de ubicación hace 5h 20min. Tiempo máximo para la ruta Cajamarca Sur → Refinería: 6h. Alerta generada automáticamente.</div>
+            <div class="anomaly-meta">
+              <span class="badge badge-orange">Alerta activa</span>
+              <span style="font-size:10px;color:var(--color-text-secondary)">Generada: 07/05/2026 · Automática</span>
+            </div>
+            <div class="anomaly-actions" style="margin-top:8px">
+              <button class="btn-outline" style="font-size:11px;padding:5px 10px"><i class="ti ti-phone" aria-hidden="true"></i> Contactar transportista</button>
+              <button class="btn-outline" style="font-size:11px;padding:5px 10px" onclick="showView('custodia')"><i class="ti ti-map-pin" aria-hidden="true"></i> Ver trazabilidad</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="anomaly-card" style="opacity:0.6">
+          <div class="anomaly-icon ok"><i class="ti ti-circle-check" aria-hidden="true"></i></div>
+          <div class="anomaly-body">
+            <div class="anomaly-title">Irregularidad documental — OT-2026-0035</div>
+            <div class="anomaly-sub">Permiso ambiental vencido al momento del registro. Resuelto: nuevo permiso PA-2026-0035 verificado y cargado por el operador.</div>
+            <div class="anomaly-meta">
+              <span class="badge badge-green">Resuelta</span>
+              <span style="font-size:10px;color:var(--color-text-secondary)">Resuelta: 01/05/2026 · por Admin MINEX</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SINCRONIZACIÓN OFFLINE -->
+      <div class="view" id="view-offline">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Sincronización offline</div>
+            <div class="page-sub">US13 · US14 · 3 registros en cola pendientes de sincronización</div>
+          </div>
+          <button class="btn-primary" id="sync-btn" onclick="triggerSync()"><i class="ti ti-cloud-upload" aria-hidden="true"></i> Sincronizar ahora</button>
+        </div>
+
+        <div class="offline-banner" id="offline-banner">
+          <i class="ti ti-wifi-off" aria-hidden="true"></i>
+          <div class="offline-banner-text">
+            <strong>Modo offline activo.</strong> Los registros se almacenan localmente con timestamp sellado. Se sincronizarán automáticamente al recuperar conexión.
+          </div>
+          <button class="sync-btn" onclick="triggerSync()">Forzar sync</button>
+        </div>
+
+        <div id="sync-progress" style="display:none;background:#e8f3ef;border:1px solid #9FE1CB;border-radius:var(--rs);padding:12px 16px;margin-bottom:14px">
+          <div style="display:flex;align-items:center;gap:10px">
+            <i class="ti ti-refresh" style="color:var(--g);font-size:18px" aria-hidden="true"></i>
+            <div style="flex:1">
+              <div style="font-size:13px;font-weight:500;color:#085041">Sincronizando 3 registros...</div>
+              <div style="background:#9FE1CB;border-radius:4px;height:4px;margin-top:6px;overflow:hidden">
+                <div id="sync-bar" style="background:var(--g);height:100%;width:0%;transition:width 0.4s"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="sync-done" style="display:none;background:#e8f3ef;border:1px solid #9FE1CB;border-radius:var(--rs);padding:12px 16px;margin-bottom:14px">
+          <div style="display:flex;align-items:center;gap:8px">
+            <i class="ti ti-circle-check" style="color:var(--g);font-size:18px" aria-hidden="true"></i>
+            <div style="font-size:13px;font-weight:500;color:#085041">3 registros sincronizados correctamente. Evento BatchSynced registrado.</div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <div class="table-toolbar">
+            <span style="font-size:13px;font-weight:500;color:var(--color-text-primary)">Cola de registros offline</span>
+            <span class="badge badge-orange" style="padding:4px 10px;font-size:11px">3 pendientes</span>
+          </div>
+          <table>
+            <thead>
+              <tr><th style="width:32px">#</th><th style="width:110px">ID provisional</th><th>Tipo</th><th>Timestamp sellado</th><th>Peso</th><th>Estado</th></tr>
+            </thead>
+            <tbody id="offline-table">
+              <tr>
+                <td style="color:var(--color-text-secondary)">1</td>
+                <td><span class="qr-field-mono">OFF-0001</span></td>
+                <td>Registro de lote</td>
+                <td style="color:var(--color-text-secondary);font-size:11px">07/05/2026 · 08:12:34</td>
+                <td>180 kg · Plata</td>
+                <td><span class="badge badge-orange">En cola</span></td>
+              </tr>
+              <tr>
+                <td style="color:var(--color-text-secondary)">2</td>
+                <td><span class="qr-field-mono">OFF-0002</span></td>
+                <td>Actualización GPS</td>
+                <td style="color:var(--color-text-secondary);font-size:11px">07/05/2026 · 08:45:10</td>
+                <td>—</td>
+                <td><span class="badge badge-orange">En cola</span></td>
+              </tr>
+              <tr>
+                <td style="color:var(--color-text-secondary)">3</td>
+                <td><span class="qr-field-mono">OFF-0003</span></td>
+                <td>Registro de lote</td>
+                <td style="color:var(--color-text-secondary);font-size:11px">07/05/2026 · 09:02:55</td>
+                <td>310 kg · Oro</td>
+                <td><span class="badge badge-orange">En cola</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="margin-top:10px;font-size:11px;color:var(--color-text-secondary);line-height:1.6">
+          <i class="ti ti-lock" style="vertical-align:-2px;margin-right:3px" aria-hidden="true"></i>
+          Los registros offline tienen timestamp sellado e inmutable. No pueden modificarse antes de la sincronización. Los duplicados se descartan automáticamente por ID y timestamp.
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+function showView(id) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const v = document.getElementById('view-' + id);
+  if(v) v.classList.add('active');
+  const n = document.getElementById('nav-' + id);
+  if(n) n.classList.add('active');
+}
+
+function submitLote() {
+  const zona = document.getElementById('zona-select').value;
+  const ok = document.getElementById('lote-success');
+  const err = document.getElementById('lote-error');
+  ok.style.display = 'none';
+  err.style.display = 'none';
+  if(!zona) return;
+  if(zona === 'err') {
+    err.style.display = 'block';
+  } else {
+    ok.style.display = 'block';
+  }
+}
+
+function updateQR() {
+  const val = document.getElementById('qr-lote-select').value;
+  document.getElementById('qr-ok').style.display = val === 'ok' ? 'block' : 'none';
+  document.getElementById('qr-blocked').style.display = val === 'blocked' ? 'block' : 'none';
+  document.getElementById('qr-transit').style.display = val === 'transit' ? 'block' : 'none';
+  document.getElementById('qr-empty').style.display = val === '' ? 'block' : 'none';
+}
+
+function reportAnomaly() {
+  const f = document.getElementById('anomaly-report-form');
+  f.style.display = f.style.display === 'none' ? 'block' : 'none';
+}
+
+function submitAnomaly() {
+  document.getElementById('anomaly-report-form').style.display = 'none';
+  document.getElementById('anomaly-submitted').style.display = 'block';
+}
+
+let syncing = false;
+function triggerSync() {
+  if(syncing) return;
+  syncing = true;
+  document.getElementById('offline-banner').style.display = 'none';
+  document.getElementById('sync-progress').style.display = 'block';
+  document.getElementById('sync-done').style.display = 'none';
+  const bar = document.getElementById('sync-bar');
+  let pct = 0;
+  const iv = setInterval(() => {
+    pct += Math.round(Math.random() * 18 + 8);
+    if(pct > 100) pct = 100;
+    bar.style.width = pct + '%';
+    if(pct >= 100) {
+      clearInterval(iv);
+      setTimeout(() => {
+        document.getElementById('sync-progress').style.display = 'none';
+        document.getElementById('sync-done').style.display = 'block';
+        const rows = document.querySelectorAll('#offline-table tr');
+        rows.forEach(r => {
+          const badge = r.querySelector('.badge');
+          if(badge) { badge.className = 'badge badge-green'; badge.textContent = 'Sincronizado'; }
+        });
+        document.getElementById('offline-label').textContent = 'Conectado';
+        document.getElementById('offline-icon').className = 'ti ti-wifi';
+        document.querySelector('.offline-badge').style.borderColor = '#9FE1CB';
+        document.querySelector('.offline-badge').style.background = 'rgba(30,120,80,0.2)';
+        document.querySelector('.offline-badge span').style.color = '#9FE1CB';
+        document.querySelector('.offline-badge i').style.color = '#9FE1CB';
+        const syncBadge = document.querySelector('#nav-offline .nav-badge');
+        if(syncBadge) syncBadge.textContent = '0';
+        syncing = false;
+      }, 400);
+    }
+  }, 200);
+}
+
+function toggleOffline() { showView('offline'); }
+</script>

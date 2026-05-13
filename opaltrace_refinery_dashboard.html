@@ -1,0 +1,849 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif}
+:root{--g:#2D6A5A;--g2:#1e4d40;--o:#E8652A;--o2:#f07a45;--be:#F5E6C8;--r:12px;--rs:8px}
+.shell{background:var(--color-background-tertiary);border-radius:16px;overflow:hidden;border:0.5px solid var(--color-border-tertiary)}
+.topbar{background:var(--g);display:flex;align-items:center;justify-content:space-between;padding:10px 16px}
+.topbar-logo{display:flex;align-items:center;gap:8px}
+.gem{width:28px;height:28px;border-radius:50%;background:var(--be);display:flex;align-items:center;justify-content:center}
+.gem i{color:var(--g);font-size:13px}
+.logo-t{color:#fff;font-size:12px;font-weight:500;line-height:1.2}
+.logo-t span{font-size:10px;color:rgba(255,255,255,0.65);display:block}
+.user-chip{background:rgba(255,255,255,0.15);border-radius:20px;padding:3px 10px 3px 4px;display:flex;align-items:center;gap:6px}
+.user-av{width:22px;height:22px;border-radius:50%;background:var(--be);display:flex;align-items:center;justify-content:center}
+.user-av i{color:var(--g);font-size:11px}
+.user-chip span{color:#fff;font-size:11px}
+.layout{display:flex;min-height:580px}
+.sidebar{width:178px;background:var(--color-background-primary);border-right:0.5px solid var(--color-border-tertiary);flex-shrink:0;padding:12px 0}
+.nav-section{padding:0 12px;margin-bottom:4px;font-size:10px;color:var(--color-text-secondary);font-weight:500;letter-spacing:0.04em;margin-top:12px}
+.nav-item{display:flex;align-items:center;gap:8px;padding:8px 14px;cursor:pointer;font-size:12px;color:var(--color-text-secondary);border-left:3px solid transparent;transition:all 0.1s}
+.nav-item:hover{background:var(--color-background-secondary);color:var(--color-text-primary)}
+.nav-item.active{background:#e8f3ef;color:var(--g);border-left-color:var(--g);font-weight:500}
+.nav-item i{font-size:15px;flex-shrink:0}
+.nav-badge{margin-left:auto;border-radius:10px;padding:1px 7px;font-size:10px;font-weight:500}
+.nb-orange{background:#fef3ee;color:#7a3010}
+.nb-green{background:#e8f3ef;color:#085041}
+.nb-blue{background:#e6f1fb;color:#0c447c}
+.main{flex:1;overflow:hidden}
+.view{display:none;padding:20px}
+.view.active{display:block}
+.page-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px}
+.page-title{font-size:16px;font-weight:500;color:var(--color-text-primary)}
+.page-sub{font-size:12px;color:var(--color-text-secondary);margin-top:2px}
+.btn-primary{background:var(--o);color:#fff;border:none;padding:8px 14px;border-radius:var(--rs);font-size:12px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn-primary:hover{background:var(--o2)}
+.btn-green{background:var(--g);color:#fff;border:none;padding:8px 14px;border-radius:var(--rs);font-size:12px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn-outline{background:transparent;color:var(--color-text-secondary);border:0.5px solid var(--color-border-secondary);padding:8px 14px;border-radius:var(--rs);font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn-outline:hover{background:var(--color-background-secondary)}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:500}
+.badge-green{background:#e8f3ef;color:#085041}
+.badge-orange{background:#fef3ee;color:#7a3010}
+.badge-red{background:#fef0f0;color:#7a1f1f}
+.badge-blue{background:#e6f1fb;color:#0c447c}
+.badge-gray{background:var(--color-background-secondary);color:var(--color-text-secondary)}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
+.stat-card{background:var(--color-background-secondary);border-radius:var(--rs);padding:12px}
+.stat-val{font-size:20px;font-weight:500;color:var(--color-text-primary)}
+.stat-label{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+.stat-delta{font-size:10px;margin-top:4px;display:flex;align-items:center;gap:3px;color:var(--color-text-secondary)}
+.table-wrap{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--r);overflow:hidden;margin-bottom:14px}
+.table-toolbar{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.tsearch{display:flex;align-items:center;gap:6px;background:var(--color-background-secondary);border-radius:6px;padding:5px 10px;flex:1;max-width:200px}
+.tsearch i{font-size:13px;color:var(--color-text-secondary)}
+.tsearch input{border:none;background:transparent;font-size:12px;color:var(--color-text-primary);width:100%;outline:none}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th{font-size:11px;font-weight:500;color:var(--color-text-secondary);padding:8px 12px;text-align:left;border-bottom:0.5px solid var(--color-border-tertiary);background:var(--color-background-secondary)}
+td{font-size:12px;color:var(--color-text-primary);padding:9px 12px;border-bottom:0.5px solid var(--color-border-tertiary);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--color-background-secondary)}
+.action-btn{background:transparent;border:none;cursor:pointer;padding:4px 6px;border-radius:4px;color:var(--color-text-secondary);font-size:13px}
+.action-btn:hover{background:var(--color-background-secondary);color:var(--color-text-primary)}
+.mono{font-size:11px;font-family:monospace;color:var(--g);background:#e8f3ef;padding:2px 7px;border-radius:4px;display:inline-block}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--r);padding:16px;margin-bottom:14px}
+.card-title{font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.card-title i{color:var(--g);font-size:15px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fgrid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.fg{display:flex;flex-direction:column;gap:4px}
+.fg.full{grid-column:1/-1}
+.flabel{font-size:11px;color:var(--color-text-secondary);font-weight:500}
+.finput{padding:7px 10px;border-radius:6px;border:0.5px solid var(--color-border-secondary);font-size:12px;color:var(--color-text-primary);background:var(--color-background-primary);width:100%}
+.finput:focus{outline:none;border-color:var(--g)}
+.fselect{padding:7px 10px;border-radius:6px;border:0.5px solid var(--color-border-secondary);font-size:12px;color:var(--color-text-primary);background:var(--color-background-primary);width:100%}
+.finput[readonly]{color:var(--color-text-secondary);background:var(--color-background-secondary)}
+
+/* traceability chain preview */
+.chain-row{display:flex;align-items:center;gap:0;margin-bottom:14px;overflow-x:auto;padding-bottom:4px}
+.chain-node{display:flex;flex-direction:column;align-items:center;min-width:72px}
+.chain-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;flex-shrink:0}
+.chain-dot-done{background:#e8f3ef;border:1.5px solid #9FE1CB;color:var(--g)}
+.chain-dot-active{background:var(--o);color:#fff}
+.chain-dot-pending{background:var(--color-background-secondary);border:1.5px solid var(--color-border-secondary);color:var(--color-text-secondary)}
+.chain-label{font-size:10px;color:var(--color-text-secondary);margin-top:4px;text-align:center;max-width:68px;line-height:1.3}
+.chain-label.done{color:var(--g)}
+.chain-label.active{color:var(--o);font-weight:500}
+.chain-line{flex:1;height:1.5px;background:var(--color-border-tertiary);margin-bottom:18px;min-width:16px}
+.chain-line.done{background:var(--g)}
+
+/* sublot builder */
+.sublot-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.sublot-row:last-child{border-bottom:none}
+.sublot-index{width:24px;height:24px;border-radius:50%;background:#e8f3ef;color:var(--g);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;flex-shrink:0}
+.sublot-inputs{display:flex;gap:8px;flex:1;align-items:center}
+.sublot-id{font-size:11px;font-family:monospace;color:var(--g);background:#e8f3ef;padding:2px 7px;border-radius:4px;flex-shrink:0}
+.mass-bar-wrap{background:var(--color-background-secondary);border-radius:6px;overflow:hidden;height:8px;margin-top:6px}
+.mass-bar{height:100%;border-radius:6px;transition:width 0.3s}
+.mass-ok{background:var(--g)}
+.mass-warn{background:var(--o)}
+.mass-over{background:#c53030}
+
+/* heritage badge */
+.heritage-tag{display:inline-flex;align-items:center;gap:5px;background:#e8f3ef;border:1px solid #9FE1CB;border-radius:20px;padding:3px 10px;font-size:10px;color:#085041;font-weight:500}
+
+/* process steps */
+.proc-step{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.proc-step:last-child{border-bottom:none}
+.proc-dot{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.proc-done{background:#e8f3ef}
+.proc-done i{color:var(--g);font-size:12px}
+.proc-active{background:var(--o)}
+.proc-active i{color:#fff;font-size:12px}
+.proc-pending{background:var(--color-background-secondary)}
+.proc-pending i{color:var(--color-text-secondary);font-size:12px}
+.proc-title{font-size:13px;font-weight:500;color:var(--color-text-primary)}
+.proc-sub{font-size:11px;color:var(--color-text-secondary);margin-top:2px;line-height:1.5}
+.proc-time{font-size:10px;color:var(--color-text-secondary);margin-top:3px}
+</style>
+
+<h2 class="sr-only">Panel completo de Refinery Processing en OpalTrace — recepción de lotes en planta, división con herencia de trazabilidad y gestión de sublotes</h2>
+
+<div class="shell">
+  <div class="topbar">
+    <div class="topbar-logo">
+      <div class="gem"><i class="ti ti-building-factory-2" aria-hidden="true"></i></div>
+      <div class="logo-t">OpalTrace <span>BY MINEX · Refinería</span></div>
+    </div>
+    <div class="user-chip">
+      <div class="user-av"><i class="ti ti-user" aria-hidden="true"></i></div>
+      <span>Refinería Andina SAC</span>
+    </div>
+  </div>
+
+  <div class="layout">
+    <nav class="sidebar" aria-label="Navegación principal">
+      <div class="nav-section">General</div>
+      <div class="nav-item active" onclick="showView('dashboard')" id="nav-dashboard">
+        <i class="ti ti-home" aria-hidden="true"></i> Inicio
+      </div>
+      <div class="nav-section">Recepción</div>
+      <div class="nav-item" onclick="showView('receive')" id="nav-receive">
+        <i class="ti ti-package-import" aria-hidden="true"></i> Recibir lote
+        <span class="nav-badge nb-orange">2</span>
+      </div>
+      <div class="nav-item" onclick="showView('inplant')" id="nav-inplant">
+        <i class="ti ti-building-factory-2" aria-hidden="true"></i> En planta
+        <span class="nav-badge nb-blue">5</span>
+      </div>
+      <div class="nav-section">Procesamiento</div>
+      <div class="nav-item" onclick="showView('divide')" id="nav-divide">
+        <i class="ti ti-git-fork" aria-hidden="true"></i> Dividir lote
+      </div>
+      <div class="nav-item" onclick="showView('sublots')" id="nav-sublots">
+        <i class="ti ti-packages" aria-hidden="true"></i> Mis sublotes
+        <span class="nav-badge nb-green">8</span>
+      </div>
+      <div class="nav-section">Trazabilidad</div>
+      <div class="nav-item" onclick="showView('history')" id="nav-history">
+        <i class="ti ti-history" aria-hidden="true"></i> Historial
+      </div>
+    </nav>
+
+    <div class="main">
+
+      <!-- DASHBOARD -->
+      <div class="view active" id="view-dashboard">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Panel Refinería Andina SAC</div>
+            <div class="page-sub">Operario de Refinería · Hoy, 7 mayo 2026</div>
+          </div>
+          <button class="btn-primary" onclick="showView('receive')">
+            <i class="ti ti-package-import" aria-hidden="true"></i> Recibir lote
+          </button>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-val" style="color:var(--o)">2</div>
+            <div class="stat-label">Lotes en tránsito</div>
+            <div class="stat-delta"><i class="ti ti-truck" style="font-size:11px" aria-hidden="true"></i> Aguardando recepción</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val" style="color:var(--g)">5</div>
+            <div class="stat-label">En planta</div>
+            <div class="stat-delta"><i class="ti ti-building-factory-2" style="font-size:11px" aria-hidden="true"></i> En procesamiento</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val">8</div>
+            <div class="stat-label">Sublotes generados</div>
+            <div class="stat-delta" style="color:var(--g)"><i class="ti ti-git-fork" style="font-size:11px" aria-hidden="true"></i> Con trazabilidad heredada</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val">3</div>
+            <div class="stat-label">Listos para despacho</div>
+            <div class="stat-delta"><i class="ti ti-circle-check" style="font-size:11px;color:var(--g)" aria-hidden="true"></i> Cadena íntegra</div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+          <div class="table-wrap">
+            <div class="table-toolbar">
+              <span style="font-size:13px;font-weight:500;color:var(--color-text-primary)">Lotes en espera de recepción</span>
+            </div>
+            <table>
+              <thead><tr><th>ID Lote</th><th>Mineral</th><th>Peso</th><th>Estado</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><span class="mono">OT-2026-0040</span></td>
+                  <td>Plata</td><td>180 kg</td>
+                  <td><span class="badge badge-orange"><i class="ti ti-truck" style="font-size:10px" aria-hidden="true"></i> En tránsito</span></td>
+                </tr>
+                <tr>
+                  <td><span class="mono">OT-2026-0043</span></td>
+                  <td>Cobre</td><td>340 kg</td>
+                  <td><span class="badge badge-orange"><i class="ti ti-truck" style="font-size:10px" aria-hidden="true"></i> En tránsito</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-wrap">
+            <div class="table-toolbar">
+              <span style="font-size:13px;font-weight:500;color:var(--color-text-primary)">Actividad reciente</span>
+            </div>
+            <table>
+              <thead><tr><th>Evento</th><th>Lote</th><th>Cuándo</th></tr></thead>
+              <tbody>
+                <tr><td><span class="badge badge-green" style="font-size:9px">BatchReceived</span></td><td class="mono" style="font-size:10px">OT-2026-0041</td><td style="color:var(--color-text-secondary);font-size:11px">hoy 09:10</td></tr>
+                <tr><td><span class="badge badge-blue" style="font-size:9px">BatchDivided</span></td><td class="mono" style="font-size:10px">OT-2026-0038</td><td style="color:var(--color-text-secondary);font-size:11px">hoy 11:30</td></tr>
+                <tr><td><span class="badge badge-green" style="font-size:9px">ChildBatchCreated</span></td><td class="mono" style="font-size:10px">OT-0038-A</td><td style="color:var(--color-text-secondary);font-size:11px">hoy 11:31</td></tr>
+                <tr><td><span class="badge badge-green" style="font-size:9px">ChildBatchCreated</span></td><td class="mono" style="font-size:10px">OT-0038-B</td><td style="color:var(--color-text-secondary);font-size:11px">hoy 11:31</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- RECIBIR LOTE -->
+      <div class="view" id="view-receive">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Recibir lote en planta</div>
+            <div class="page-sub">US20 · Solo lotes en estado "En Tránsito" sin anomalías activas pueden ingresar a planta</div>
+          </div>
+        </div>
+
+        <div id="rec-idle-ref">
+          <div class="card">
+            <div class="card-title"><i class="ti ti-qrcode" aria-hidden="true"></i> Escanear o ingresar ID del lote</div>
+            <div class="fgrid" style="margin-bottom:12px">
+              <div class="fg">
+                <div class="flabel">ID del lote</div>
+                <input class="finput" id="ref-qr-input" type="text" placeholder="OT-2026-XXXX">
+              </div>
+              <div class="fg" style="justify-content:flex-end">
+                <div class="flabel">&nbsp;</div>
+                <div style="display:flex;gap:8px">
+                  <button class="btn-green" onclick="refVerify('ok')"><i class="ti ti-qrcode" aria-hidden="true"></i> Lote En Tránsito válido</button>
+                  <button class="btn-outline" onclick="refVerify('anomaly')">Con anomalía activa</button>
+                  <button class="btn-outline" onclick="refVerify('wrong')">Estado incorrecto</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- resultado OK -->
+        <div id="ref-ok" style="display:none">
+          <div style="background:#e8f3ef;border:1px solid #9FE1CB;border-radius:var(--rs);padding:12px 16px;margin-bottom:14px;display:flex;align-items:center;gap:10px">
+            <i class="ti ti-shield-check" style="color:var(--g);font-size:20px" aria-hidden="true"></i>
+            <div>
+              <div style="font-size:13px;font-weight:500;color:#085041">Lote verificado — trazabilidad íntegra desde origen</div>
+              <div style="font-size:11px;color:#0F6E56;margin-top:2px">OT-2026-0040 · Plata 180 kg · En Tránsito · Cadena de custodia sin inconsistencias</div>
+            </div>
+          </div>
+
+          <!-- cadena previa -->
+          <div class="card" style="margin-bottom:14px">
+            <div class="card-title"><i class="ti ti-route" aria-hidden="true"></i> Trazabilidad heredada del lote</div>
+            <div class="chain-row">
+              <div class="chain-node">
+                <div class="chain-dot chain-dot-done"><i class="ti ti-check" style="font-size:11px" aria-hidden="true"></i></div>
+                <div class="chain-label done">Extracción<br>Cajamarca Sur</div>
+              </div>
+              <div class="chain-line done"></div>
+              <div class="chain-node">
+                <div class="chain-dot chain-dot-done"><i class="ti ti-check" style="font-size:11px" aria-hidden="true"></i></div>
+                <div class="chain-label done">QR generado<br>firma SHA-256</div>
+              </div>
+              <div class="chain-line done"></div>
+              <div class="chain-node">
+                <div class="chain-dot chain-dot-done"><i class="ti ti-check" style="font-size:11px" aria-hidden="true"></i></div>
+                <div class="chain-label done">Transporte<br>custodia OK</div>
+              </div>
+              <div class="chain-line"></div>
+              <div class="chain-node">
+                <div class="chain-dot chain-dot-active"><i class="ti ti-building-factory-2" style="font-size:11px" aria-hidden="true"></i></div>
+                <div class="chain-label active">Recepción<br>en planta</div>
+              </div>
+              <div class="chain-line"></div>
+              <div class="chain-node">
+                <div class="chain-dot chain-dot-pending"><i class="ti ti-git-fork" style="font-size:11px" aria-hidden="true"></i></div>
+                <div class="chain-label">División<br>de lote</div>
+              </div>
+              <div class="chain-line"></div>
+              <div class="chain-node">
+                <div class="chain-dot chain-dot-pending"><i class="ti ti-certificate" style="font-size:11px" aria-hidden="true"></i></div>
+                <div class="chain-label">Certificación<br>final</div>
+              </div>
+            </div>
+            <div style="font-size:11px;color:var(--color-text-secondary)">
+              <i class="ti ti-lock" style="vertical-align:-2px;margin-right:4px" aria-hidden="true"></i>
+              Los eventos anteriores quedarán preservados como parte inmutable del historial de este lote al confirmar la recepción.
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><i class="ti ti-package-import" aria-hidden="true"></i> Confirmar recepción en planta</div>
+            <div class="fgrid" style="margin-bottom:12px">
+              <div class="fg"><div class="flabel">Lote recibido</div><input class="finput" value="OT-2026-0040" readonly></div>
+              <div class="fg"><div class="flabel">Mineral</div><input class="finput" value="Plata · 180 kg" readonly></div>
+              <div class="fg"><div class="flabel">Peso verificado al recibir (kg)</div><input class="finput" type="number" value="180" id="ref-peso-recibido" oninput="checkPeso()"></div>
+              <div class="fg"><div class="flabel">Fecha y hora de recepción</div><input class="finput" type="datetime-local" value="2026-05-07T09:10"></div>
+              <div class="fg"><div class="flabel">Operario receptor</div><input class="finput" value="María Quispe" readonly></div>
+              <div class="fg"><div class="flabel">Área de ingreso</div><select class="fselect"><option>Área A — Metales preciosos</option><option>Área B — Cobre y zinc</option></select></div>
+            </div>
+            <div id="peso-warn" style="display:none;background:#fef3ee;border:1px solid #f5c4a0;border-radius:var(--rs);padding:10px 12px;margin-bottom:12px">
+              <div style="font-size:12px;color:#7a3010;display:flex;align-items:center;gap:6px">
+                <i class="ti ti-alert-triangle" style="font-size:15px" aria-hidden="true"></i>
+                Discrepancia de peso detectada — supera el margen de tolerancia del 2%. Se generará automáticamente un reporte de anomalía al confirmar.
+              </div>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button class="btn-green" onclick="confirmReceive()"><i class="ti ti-circle-check" aria-hidden="true"></i> Confirmar BatchReceived → estado En Planta</button>
+              <button class="btn-outline" onclick="resetReceive()">Cancelar</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- resultado anomalía -->
+        <div id="ref-anomaly" style="display:none">
+          <div style="background:#fef0f0;border:1px solid #F09595;border-radius:var(--rs);padding:14px 16px">
+            <div style="display:flex;align-items:flex-start;gap:10px">
+              <i class="ti ti-shield-x" style="color:#c53030;font-size:20px;flex-shrink:0" aria-hidden="true"></i>
+              <div>
+                <div style="font-size:13px;font-weight:500;color:#7a1f1f">Recepción bloqueada — anomalía activa en el lote</div>
+                <div style="font-size:11px;color:#A32D2D;margin-top:4px;line-height:1.6">El lote OT-2026-0039 tiene el evento AnomalyDetected activo con estado Bloqueado. No puede ingresar a planta hasta que el Administrador MINEX resuelva y desbloquee el lote. El supervisor minero y el administrador han sido notificados.</div>
+                <button class="btn-outline" style="margin-top:10px;font-size:11px" onclick="resetReceive()"><i class="ti ti-refresh" aria-hidden="true"></i> Intentar con otro lote</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- resultado estado incorrecto -->
+        <div id="ref-wrong" style="display:none">
+          <div style="background:#fef3ee;border:1px solid #f5c4a0;border-radius:var(--rs);padding:14px 16px">
+            <div style="display:flex;align-items:flex-start;gap:10px">
+              <i class="ti ti-info-circle" style="color:var(--o);font-size:20px;flex-shrink:0" aria-hidden="true"></i>
+              <div>
+                <div style="font-size:13px;font-weight:500;color:#7a3010">Estado incorrecto — el lote no está En Tránsito</div>
+                <div style="font-size:11px;color:#854F0B;margin-top:4px;line-height:1.6">Solo se pueden recibir lotes con estado "En Tránsito". El lote consultado tiene estado "En Origen" — aún no ha sido transferido a un transportista. Verifica el ID e inténtalo de nuevo.</div>
+                <button class="btn-outline" style="margin-top:10px;font-size:11px" onclick="resetReceive()"><i class="ti ti-refresh" aria-hidden="true"></i> Intentar con otro lote</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- confirmación exitosa -->
+        <div id="ref-done" style="display:none">
+          <div style="background:#e8f3ef;border:1px solid #9FE1CB;border-radius:var(--rs);padding:14px 16px">
+            <div style="display:flex;align-items:center;gap:10px">
+              <i class="ti ti-circle-check" style="color:var(--g);font-size:22px" aria-hidden="true"></i>
+              <div>
+                <div style="font-size:13px;font-weight:500;color:#085041">Evento BatchReceived registrado — lote en estado "En Planta"</div>
+                <div style="font-size:11px;color:#0F6E56;margin-top:2px">OT-2026-0040 · Plata 180 kg · Trazabilidad previa preservada de forma inmutable · Procesamiento habilitado</div>
+                <div style="display:flex;gap:8px;margin-top:8px">
+                  <button class="btn-green" style="font-size:11px;padding:6px 12px" onclick="showView('divide')"><i class="ti ti-git-fork" aria-hidden="true"></i> Dividir este lote</button>
+                  <button class="btn-outline" style="font-size:11px;padding:6px 12px" onclick="resetReceive()">Recibir otro lote</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EN PLANTA -->
+      <div class="view" id="view-inplant">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Lotes en planta</div>
+            <div class="page-sub">Lotes con estado "En Planta" disponibles para procesamiento y división</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <div class="table-toolbar">
+            <div class="tsearch"><i class="ti ti-search" aria-hidden="true"></i><input type="text" placeholder="Buscar por ID, mineral..."></div>
+            <div style="display:flex;gap:6px">
+              <select class="fselect" style="width:auto;font-size:11px;padding:5px 8px">
+                <option>Todos los minerales</option><option>Oro</option><option>Plata</option><option>Cobre</option>
+              </select>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr><th style="width:110px">ID Lote</th><th>Mineral</th><th>Peso original</th><th>Origen</th><th>Recibido</th><th>Estado</th><th style="width:80px">Acciones</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="mono">OT-2026-0041</span></td>
+                <td>Oro</td><td>240 kg</td><td style="font-size:11px;color:var(--color-text-secondary)">Cajamarca Norte · Minera Andina</td>
+                <td style="font-size:11px;color:var(--color-text-secondary)">hoy 09:10</td>
+                <td><span class="badge badge-green">En planta</span></td>
+                <td>
+                  <button class="action-btn" onclick="showView('divide')" title="Dividir lote"><i class="ti ti-git-fork" aria-hidden="true"></i></button>
+                  <button class="action-btn" onclick="showView('history')" title="Ver historial"><i class="ti ti-history" aria-hidden="true"></i></button>
+                </td>
+              </tr>
+              <tr>
+                <td><span class="mono">OT-2026-0038</span></td>
+                <td>Oro</td><td>310 kg</td><td style="font-size:11px;color:var(--color-text-secondary)">La Libertad · Minera Andina</td>
+                <td style="font-size:11px;color:var(--color-text-secondary)">ayer 14:20</td>
+                <td><span class="badge badge-blue">Dividido</span></td>
+                <td>
+                  <button class="action-btn" onclick="showView('sublots')" title="Ver sublotes"><i class="ti ti-packages" aria-hidden="true"></i></button>
+                  <button class="action-btn" onclick="showView('history')" title="Ver historial"><i class="ti ti-history" aria-hidden="true"></i></button>
+                </td>
+              </tr>
+              <tr>
+                <td><span class="mono">OT-2026-0035</span></td>
+                <td>Oro</td><td>155 kg</td><td style="font-size:11px;color:var(--color-text-secondary)">Cajamarca Norte · Minera Andina</td>
+                <td style="font-size:11px;color:var(--color-text-secondary)">03/05</td>
+                <td><span class="badge badge-gray">Despachado</span></td>
+                <td>
+                  <button class="action-btn" onclick="showView('history')" title="Ver historial"><i class="ti ti-history" aria-hidden="true"></i></button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- DIVIDIR LOTE -->
+      <div class="view" id="view-divide">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Dividir lote</div>
+            <div class="page-sub">US21 · La suma de sublotes no puede superar el peso del lote padre — invariante de conservación de masa</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:14px">
+          <div class="card-title"><i class="ti ti-packages" aria-hidden="true"></i> Seleccionar lote a dividir</div>
+          <div class="fgrid">
+            <div class="fg">
+              <div class="flabel">Lote padre (En Planta)</div>
+              <select class="fselect" id="parent-select" onchange="selectParent()">
+                <option value="">Seleccionar lote...</option>
+                <option value="OT-2026-0041">OT-2026-0041 · Oro · 240 kg · En Planta</option>
+                <option value="OT-2026-0040">OT-2026-0040 · Plata · 180 kg · En Planta</option>
+              </select>
+            </div>
+            <div class="fg" id="parent-info-cell" style="display:none">
+              <div class="flabel">Peso disponible para división</div>
+              <div style="margin-top:6px">
+                <span style="font-size:20px;font-weight:500;color:var(--g)" id="parent-weight-display">240 kg</span>
+                <div class="heritage-tag" style="margin-top:6px;display:inline-flex">
+                  <i class="ti ti-shield-check" style="font-size:10px" aria-hidden="true"></i>
+                  Trazabilidad heredable a sublotes
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="divide-builder" style="display:none">
+          <div class="card" style="margin-bottom:14px">
+            <div class="card-title"><i class="ti ti-git-fork" aria-hidden="true"></i> Definir sublotes</div>
+
+            <div id="sublot-list">
+              <div class="sublot-row" id="sublot-1">
+                <div class="sublot-index">A</div>
+                <div class="sublot-inputs">
+                  <div class="sublot-id" id="sid-1">OT-2026-0041-A</div>
+                  <input class="finput" type="number" placeholder="Peso (kg)" style="width:100px" id="sw-1" oninput="recalcMass()" min="1">
+                  <input class="finput" type="text" placeholder="Descripción (opcional)" style="flex:1" id="sdesc-1">
+                </div>
+                <button class="action-btn" style="color:#c53030" onclick="removeSublot(1)" title="Eliminar sublote"><i class="ti ti-x" aria-hidden="true"></i></button>
+              </div>
+              <div class="sublot-row" id="sublot-2">
+                <div class="sublot-index">B</div>
+                <div class="sublot-inputs">
+                  <div class="sublot-id" id="sid-2">OT-2026-0041-B</div>
+                  <input class="finput" type="number" placeholder="Peso (kg)" style="width:100px" id="sw-2" oninput="recalcMass()" min="1">
+                  <input class="finput" type="text" placeholder="Descripción (opcional)" style="flex:1" id="sdesc-2">
+                </div>
+                <button class="action-btn" style="color:#c53030" onclick="removeSublot(2)" title="Eliminar sublote"><i class="ti ti-x" aria-hidden="true"></i></button>
+              </div>
+            </div>
+
+            <button class="btn-outline" style="margin-top:10px;font-size:11px" onclick="addSublot()">
+              <i class="ti ti-plus" aria-hidden="true"></i> Agregar sublote
+            </button>
+
+            <!-- balance de masa -->
+            <div style="margin-top:16px;background:var(--color-background-secondary);border-radius:var(--rs);padding:12px">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                <span style="font-size:12px;font-weight:500;color:var(--color-text-primary)">Balance de masa</span>
+                <span style="font-size:12px" id="mass-summary">0 / 240 kg asignados</span>
+              </div>
+              <div class="mass-bar-wrap">
+                <div class="mass-bar mass-ok" id="mass-bar" style="width:0%"></div>
+              </div>
+              <div style="display:flex;justify-content:space-between;margin-top:4px">
+                <span style="font-size:10px;color:var(--color-text-secondary)">0 kg</span>
+                <span style="font-size:10px;color:var(--color-text-secondary)" id="parent-weight-label">240 kg (máximo)</span>
+              </div>
+              <div id="mass-error" style="display:none;margin-top:8px;font-size:12px;color:#c53030;display:none;align-items:center;gap:6px">
+                <i class="ti ti-alert-circle" aria-hidden="true"></i>
+                La suma de sublotes supera el peso del lote padre. Ajusta los valores — invariante de conservación de masa.
+              </div>
+              <div id="mass-ok-msg" style="display:none;margin-top:8px;font-size:12px;color:var(--g);align-items:center;gap:6px">
+                <i class="ti ti-check" aria-hidden="true"></i>
+                Balance correcto. <span id="mass-remaining"></span> kg sin asignar quedarán como merma registrada.
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:14px">
+            <div class="card-title"><i class="ti ti-shield-check" aria-hidden="true"></i> Herencia de trazabilidad</div>
+            <div style="font-size:12px;color:var(--color-text-secondary);line-height:1.7;margin-bottom:10px">
+              Cada sublote generado heredará automáticamente el historial completo del lote padre, incluyendo extracción, GPS de origen, transporte, custodia y recepción en planta. La relación padre → hijo quedará registrada de forma inmutable con el evento <strong>ChildBatchCreated</strong>.
+            </div>
+            <div style="display:flex;gap:10px">
+              <div style="flex:1;background:#e8f3ef;border-radius:var(--rs);padding:10px;text-align:center">
+                <div style="font-size:11px;color:#085041;font-weight:500;margin-bottom:4px">Lote padre</div>
+                <div class="mono" id="parent-id-display">OT-2026-0041</div>
+                <div style="font-size:10px;color:var(--color-text-secondary);margin-top:4px">4 eventos de trazabilidad</div>
+              </div>
+              <div style="display:flex;align-items:center;font-size:16px;color:var(--g)">→</div>
+              <div style="flex:1;background:var(--color-background-secondary);border-radius:var(--rs);padding:10px;text-align:center">
+                <div style="font-size:11px;color:var(--color-text-secondary);font-weight:500;margin-bottom:4px">Sublotes generados</div>
+                <div style="font-size:13px;font-weight:500;color:var(--color-text-primary)" id="sublot-count-display">2 sublotes</div>
+                <div style="font-size:10px;color:var(--color-text-secondary);margin-top:4px">Heredan toda la cadena</div>
+              </div>
+            </div>
+          </div>
+
+          <div id="divide-error" style="display:none;background:#fef0f0;border:1px solid #F09595;border-radius:var(--rs);padding:12px 16px;margin-bottom:12px">
+            <div style="font-size:13px;font-weight:500;color:#7a1f1f;display:flex;align-items:center;gap:6px">
+              <i class="ti ti-alert-circle" aria-hidden="true"></i>
+              División bloqueada — conservación de masa violada
+            </div>
+            <div style="font-size:11px;color:#A32D2D;margin-top:4px">La suma de sublotes supera el peso del lote padre. Ajusta los pesos antes de continuar.</div>
+          </div>
+
+          <div id="divide-done" style="display:none;background:#e8f3ef;border:1px solid #9FE1CB;border-radius:var(--rs);padding:14px 16px;margin-bottom:12px">
+            <div style="display:flex;align-items:center;gap:10px">
+              <i class="ti ti-circle-check" style="color:var(--g);font-size:22px" aria-hidden="true"></i>
+              <div>
+                <div style="font-size:13px;font-weight:500;color:#085041">División completada — eventos BatchDivided y ChildBatchCreated registrados</div>
+                <div style="font-size:11px;color:#0F6E56;margin-top:2px" id="divide-done-detail">2 sublotes generados con trazabilidad heredada del lote padre OT-2026-0041</div>
+                <button class="btn-green" style="margin-top:8px;font-size:11px;padding:6px 12px" onclick="showView('sublots')"><i class="ti ti-packages" aria-hidden="true"></i> Ver sublotes generados</button>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px">
+            <button class="btn-primary" id="btn-divide" onclick="confirmDivide()"><i class="ti ti-git-fork" aria-hidden="true"></i> Confirmar división</button>
+            <button class="btn-outline" onclick="resetDivide()">Cancelar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- MIS SUBLOTES -->
+      <div class="view" id="view-sublots">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Mis sublotes</div>
+            <div class="page-sub">Sublotes generados con herencia de trazabilidad completa del lote padre</div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <div class="table-toolbar">
+            <div class="tsearch"><i class="ti ti-search" aria-hidden="true"></i><input type="text" placeholder="Buscar sublote..."></div>
+            <span class="badge badge-green" style="padding:4px 10px">8 sublotes con cadena íntegra</span>
+          </div>
+          <table>
+            <thead>
+              <tr><th style="width:110px">ID Sublote</th><th style="width:110px">Lote padre</th><th>Mineral</th><th>Peso</th><th>Herencia</th><th>Estado</th><th style="width:56px">Acción</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="mono">OT-0041-A</span></td>
+                <td><span style="font-size:10px;font-family:monospace;color:var(--color-text-secondary)">OT-2026-0041</span></td>
+                <td>Oro</td><td>120 kg</td>
+                <td><span class="heritage-tag"><i class="ti ti-shield-check" style="font-size:10px" aria-hidden="true"></i> 4 eventos</span></td>
+                <td><span class="badge badge-green">En planta</span></td>
+                <td><button class="action-btn" onclick="showView('history')" title="Ver historial"><i class="ti ti-history" aria-hidden="true"></i></button></td>
+              </tr>
+              <tr>
+                <td><span class="mono">OT-0041-B</span></td>
+                <td><span style="font-size:10px;font-family:monospace;color:var(--color-text-secondary)">OT-2026-0041</span></td>
+                <td>Oro</td><td>100 kg</td>
+                <td><span class="heritage-tag"><i class="ti ti-shield-check" style="font-size:10px" aria-hidden="true"></i> 4 eventos</span></td>
+                <td><span class="badge badge-green">En planta</span></td>
+                <td><button class="action-btn" onclick="showView('history')" title="Ver historial"><i class="ti ti-history" aria-hidden="true"></i></button></td>
+              </tr>
+              <tr>
+                <td><span class="mono">OT-0038-A</span></td>
+                <td><span style="font-size:10px;font-family:monospace;color:var(--color-text-secondary)">OT-2026-0038</span></td>
+                <td>Oro</td><td>160 kg</td>
+                <td><span class="heritage-tag"><i class="ti ti-shield-check" style="font-size:10px" aria-hidden="true"></i> 4 eventos</span></td>
+                <td><span class="badge badge-gray">Despachado</span></td>
+                <td><button class="action-btn" onclick="showView('history')" title="Ver historial"><i class="ti ti-history" aria-hidden="true"></i></button></td>
+              </tr>
+              <tr>
+                <td><span class="mono">OT-0038-B</span></td>
+                <td><span style="font-size:10px;font-family:monospace;color:var(--color-text-secondary)">OT-2026-0038</span></td>
+                <td>Oro</td><td>140 kg</td>
+                <td><span class="heritage-tag"><i class="ti ti-shield-check" style="font-size:10px" aria-hidden="true"></i> 4 eventos</span></td>
+                <td><span class="badge badge-gray">Despachado</span></td>
+                <td><button class="action-btn" onclick="showView('history')" title="Ver historial"><i class="ti ti-history" aria-hidden="true"></i></button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="background:var(--color-background-secondary);border-radius:var(--rs);padding:10px 14px;font-size:11px;color:var(--color-text-secondary);line-height:1.6">
+          <i class="ti ti-info-circle" style="vertical-align:-2px;margin-right:4px" aria-hidden="true"></i>
+          Cualquier actor puede consultar el historial completo de un sublote desde su origen (extracción → transporte → refinería → división) sin pérdida de trazabilidad.
+        </div>
+      </div>
+
+      <!-- HISTORIAL DE TRAZABILIDAD -->
+      <div class="view" id="view-history">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Historial de trazabilidad</div>
+            <div class="page-sub">Cadena completa desde origen hasta sublote — inmutable y verificable</div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;margin-bottom:16px">
+          <div style="flex:1;background:var(--color-background-secondary);border-radius:var(--rs);padding:10px">
+            <div style="font-size:10px;color:var(--color-text-secondary);margin-bottom:3px">Sublote consultado</div>
+            <div class="mono">OT-0041-A</div>
+          </div>
+          <div style="flex:1;background:var(--color-background-secondary);border-radius:var(--rs);padding:10px">
+            <div style="font-size:10px;color:var(--color-text-secondary);margin-bottom:3px">Lote padre</div>
+            <div class="mono">OT-2026-0041</div>
+          </div>
+          <div style="flex:1;background:var(--color-background-secondary);border-radius:var(--rs);padding:10px">
+            <div style="font-size:10px;color:var(--color-text-secondary);margin-bottom:3px">Peso</div>
+            <div style="font-size:13px;font-weight:500;color:var(--color-text-primary)">120 kg · Oro</div>
+          </div>
+          <div style="flex:1;background:var(--color-background-secondary);border-radius:var(--rs);padding:10px">
+            <div style="font-size:10px;color:var(--color-text-secondary);margin-bottom:3px">Eventos registrados</div>
+            <div style="font-size:13px;font-weight:500;color:var(--g)">5 eventos</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><i class="ti ti-route" aria-hidden="true"></i> Cadena completa padre → sublote</div>
+
+          <div class="proc-step">
+            <div class="proc-dot proc-done"><i class="ti ti-check" aria-hidden="true"></i></div>
+            <div>
+              <div class="proc-title">MineralExtracted — Extracción en origen</div>
+              <div class="proc-sub">Minera Andina SAC · Cajamarca Norte · GPS: -7.1620°, -78.5127° · Zona A autorizada</div>
+              <div class="proc-time">07/04/2026, 04:10 AM · <span style="font-family:monospace;font-size:10px;color:var(--g)">SHA-256: a3f9c2d1... · Inmutable</span></div>
+            </div>
+          </div>
+          <div class="proc-step">
+            <div class="proc-dot proc-done"><i class="ti ti-check" aria-hidden="true"></i></div>
+            <div>
+              <div class="proc-title">TransportStarted — Transferencia de custodia</div>
+              <div class="proc-sub">Transportista: Luis Mendoza · GPS verificado · Sin desvíos · Custodia íntegra</div>
+              <div class="proc-time">07/04/2026, 06:15 AM · <span style="font-family:monospace;font-size:10px;color:var(--g)">SHA-256: b7e1a4f8... · Inmutable</span></div>
+            </div>
+          </div>
+          <div class="proc-step">
+            <div class="proc-dot proc-done"><i class="ti ti-check" aria-hidden="true"></i></div>
+            <div>
+              <div class="proc-title">BatchReceived — Recepción en refinería</div>
+              <div class="proc-sub">Refinería Andina SAC · Peso verificado: 240 kg · Sin discrepancias · Área A</div>
+              <div class="proc-time">07/05/2026, 09:10 AM · <span style="font-family:monospace;font-size:10px;color:var(--g)">SHA-256: c2d8b5e3... · Inmutable</span></div>
+            </div>
+          </div>
+          <div class="proc-step">
+            <div class="proc-dot proc-done"><i class="ti ti-check" aria-hidden="true"></i></div>
+            <div>
+              <div class="proc-title">BatchDivided — División del lote padre</div>
+              <div class="proc-sub">Lote padre OT-2026-0041 (240 kg) dividido en 2 sublotes · Conservación de masa verificada · Operario: María Quispe</div>
+              <div class="proc-time">07/05/2026, 11:30 AM · <span style="font-family:monospace;font-size:10px;color:var(--g)">SHA-256: d5f1c9a7... · Inmutable</span></div>
+            </div>
+          </div>
+          <div class="proc-step">
+            <div class="proc-dot proc-active"><i class="ti ti-git-fork" aria-hidden="true"></i></div>
+            <div>
+              <div class="proc-title" style="color:var(--o)">ChildBatchCreated — Este sublote fue generado</div>
+              <div class="proc-sub">ID asignado: OT-0041-A · Peso: 120 kg · Hereda 4 eventos del lote padre · Relación padre-hijo inmutable</div>
+              <div class="proc-time">07/05/2026, 11:31 AM · <span style="font-family:monospace;font-size:10px;color:var(--g)">SHA-256: e9a3d2c6... · Inmutable</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div style="background:var(--color-background-secondary);border-radius:var(--rs);padding:10px 14px;font-size:11px;color:var(--color-text-secondary);line-height:1.6">
+          <i class="ti ti-lock" style="vertical-align:-2px;margin-right:4px" aria-hidden="true"></i>
+          Cada evento incluye un hash SHA-256 que certifica que el registro no ha sido modificado desde su creación. Este historial es consultable por cualquier actor downstream: joyerías, certificadores y consumidores finales.
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+function showView(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const v=document.getElementById('view-'+id);
+  if(v)v.classList.add('active');
+  const n=document.getElementById('nav-'+id);
+  if(n)n.classList.add('active');
+}
+
+function refVerify(result){
+  ['ref-ok','ref-anomaly','ref-wrong','ref-done'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el)el.style.display='none';
+  });
+  const el=document.getElementById('ref-'+result);
+  if(el)el.style.display='block';
+}
+function checkPeso(){
+  const val=parseFloat(document.getElementById('ref-peso-recibido').value)||0;
+  const warn=document.getElementById('peso-warn');
+  const diff=Math.abs(val-180)/180*100;
+  warn.style.display=diff>2&&val>0?'block':'none';
+}
+function confirmReceive(){
+  document.getElementById('ref-ok').style.display='none';
+  document.getElementById('ref-done').style.display='block';
+}
+function resetReceive(){
+  ['ref-ok','ref-anomaly','ref-wrong','ref-done'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el)el.style.display='none';
+  });
+}
+
+let parentWeight=240;
+let parentId='OT-2026-0041';
+let sublotCount=2;
+const letters='ABCDEFGHIJ';
+function selectParent(){
+  const sel=document.getElementById('parent-select').value;
+  if(!sel){document.getElementById('divide-builder').style.display='none';return;}
+  const parts=sel.split('·');
+  parentId=parts[0].trim();
+  parentWeight=parseInt(parts[2].trim());
+  parentId=parentId.replace('OT-2026-','OT-');
+  document.getElementById('parent-weight-display').textContent=parentWeight+' kg';
+  document.getElementById('parent-id-display').textContent=parts[0].trim();
+  document.getElementById('parent-weight-label').textContent=parentWeight+' kg (máximo)';
+  document.getElementById('sid-1').textContent=parts[0].trim()+'-A';
+  document.getElementById('sid-2').textContent=parts[0].trim()+'-B';
+  document.getElementById('divide-builder').style.display='block';
+  recalcMass();
+}
+function recalcMass(){
+  let total=0;
+  for(let i=1;i<=sublotCount;i++){
+    const el=document.getElementById('sw-'+i);
+    if(el)total+=parseFloat(el.value)||0;
+  }
+  const pct=Math.min((total/parentWeight)*100,100);
+  const bar=document.getElementById('mass-bar');
+  const summary=document.getElementById('mass-summary');
+  const errEl=document.getElementById('mass-error');
+  const okEl=document.getElementById('mass-ok-msg');
+  const remaining=document.getElementById('mass-remaining');
+  bar.style.width=pct+'%';
+  bar.className='mass-bar '+(total>parentWeight?'mass-over':total/parentWeight>0.9?'mass-warn':'mass-ok');
+  summary.textContent=total+' / '+parentWeight+' kg asignados';
+  if(total>parentWeight){
+    errEl.style.display='flex';
+    okEl.style.display='none';
+  } else if(total>0){
+    errEl.style.display='none';
+    okEl.style.display='flex';
+    remaining.textContent=(parentWeight-total).toFixed(1);
+  } else {
+    errEl.style.display='none';
+    okEl.style.display='none';
+  }
+}
+function addSublot(){
+  if(sublotCount>=6)return;
+  sublotCount++;
+  const letter=letters[sublotCount-1];
+  const list=document.getElementById('sublot-list');
+  const div=document.createElement('div');
+  div.className='sublot-row';
+  div.id='sublot-'+sublotCount;
+  const parentSel=document.getElementById('parent-select').value;
+  const parentIdFull=parentSel?parentSel.split('·')[0].trim():'OT-XXXX';
+  div.innerHTML=`
+    <div class="sublot-index">${letter}</div>
+    <div class="sublot-inputs">
+      <div class="sublot-id" id="sid-${sublotCount}">${parentIdFull}-${letter}</div>
+      <input class="finput" type="number" placeholder="Peso (kg)" style="width:100px" id="sw-${sublotCount}" oninput="recalcMass()" min="1">
+      <input class="finput" type="text" placeholder="Descripción (opcional)" style="flex:1">
+    </div>
+    <button class="action-btn" style="color:#c53030" onclick="removeSublot(${sublotCount})" title="Eliminar"><i class="ti ti-x" aria-hidden="true"></i></button>`;
+  list.appendChild(div);
+  document.getElementById('sublot-count-display').textContent=sublotCount+' sublotes';
+  recalcMass();
+}
+function removeSublot(idx){
+  if(sublotCount<=2)return;
+  const el=document.getElementById('sublot-'+idx);
+  if(el)el.remove();
+  sublotCount--;
+  document.getElementById('sublot-count-display').textContent=sublotCount+' sublotes';
+  recalcMass();
+}
+function confirmDivide(){
+  let total=0;
+  for(let i=1;i<=sublotCount;i++){
+    const el=document.getElementById('sw-'+i);
+    if(el)total+=parseFloat(el.value)||0;
+  }
+  const errEl=document.getElementById('divide-error');
+  const doneEl=document.getElementById('divide-done');
+  const detailEl=document.getElementById('divide-done-detail');
+  if(total>parentWeight||total===0){
+    errEl.style.display='block';
+    doneEl.style.display='none';
+  } else {
+    errEl.style.display='none';
+    doneEl.style.display='block';
+    detailEl.textContent=sublotCount+' sublotes generados con trazabilidad heredada del lote padre '+document.getElementById('parent-select').value.split('·')[0].trim();
+  }
+}
+function resetDivide(){
+  document.getElementById('parent-select').value='';
+  document.getElementById('divide-builder').style.display='none';
+  ['divide-error','divide-done'].forEach(id=>document.getElementById(id).style.display='none');
+  sublotCount=2;
+}
+</script>

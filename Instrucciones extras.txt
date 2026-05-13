@@ -1,0 +1,141 @@
+Instrucciones extras
+
+FUENTES: Poppins
+La jerarquía tipográfica establece que H1 y H2 se reservan para héroes y títulos de sección respectivamente, mientras que H3 y H4 organizan subsecciones y tarjetas de contenido.
+
+Los tamaños base definidos son: H1 en 48px, H2 en 36px, H3 en 28px, H4 en 24px, cuerpo de texto en 16px y caption en 13px.
+
+---
+
+## IMPLEMENTACIÓN POR BOUNDED CONTEXT
+
+Implementa en este orden exacto. Para cada bounded context crea primero las capas domain → application → infrastructure → presentation:
+
+### 1. IAM (Rose Vergaray)
+**Entidades de dominio:** `UserCredentials`, `UserProfile`
+**IamApi** extiende `BaseApi` con métodos: `register()`, `login()`, `logout()`, `forgotPassword()`, `resetPassword()`
+**IamStore** con Angular Signals
+
+Vistas a implementar:
+- `/auth/login` — Angular Reactive Forms email+password. Tras 1 fallo: error genérico. Tras 5 fallos: banner de bloqueo 15 min (HTTP 429). Al confirmar: JWT a localStorage, redirección por segmento (MINING→/dashboard, JEWELRY→/inventory, CONSUMER→/verify)
+- `/auth/register` — Razón social, RUC 11 dígitos (validador custom: rechaza si ≠11 dígitos o no pasa padrón mock), correo corporativo (validador custom: rechaza gmail/hotmail/yahoo), contraseña mín. 8 chars + indicador de fortaleza, checkbox segmento MINING/JEWELRY. Errores: correo duplicado HTTP 409, contraseña débil. aria-required y aria-invalid en todos los campos
+- `/onboarding` — CDK Stepper 3 pasos: (1) Selección segmento MINING o JEWELRY con tarjetas; (2) RUC y razón social con preview validación; (3) Selección plan Gold o **Platinum específico del segmento** (Platinum Minería si MINING, Platinum Joyería si JEWELRY — no el mismo plan). Al confirmar: `IamStore.completeOnboarding()` → redirige a /dashboard correspondiente
+- `/auth/forgot-password` — Input correo → mensaje neutral independientemente de si existe ("Si el correo está registrado..."). Sin revelar existencia
+- `/auth/reset-password` — Nueva contraseña + confirmación, validación cruzada. Al confirmar: invalida JWT activo, Snackbar confirmación, redirige a /login. Si token expirado: mensaje de expiración + link "Solicitar nuevo enlace"
+- Logout en sidebar: limpia JWT localStorage, redirige a /auth/login
+- `AuthGuard`: protege todas las rutas excepto `/auth/*` y `/verify/*`
+
+### 2. Subscriptions & Billing (Rose Vergaray)
+**Entidades:** `Subscription`, `BillingRecord`
+**SubscriptionsApi:** `getActivePlan()`, `upgradePlan()`, `downgradePlan()`, `cancelPlan()`, `getBillingHistory()`
+**SubscriptionsStore** con Angular Signals
+
+Vista `/subscription`:
+- Banner plan activo: nombre, fecha renovación, precio, botón cancelar
+- 3 tarjetas de plan. **IMPORTANTE**: Las opciones varían por segmento:
+  - MINING: Silver (no aplica — deshabilitado), Gold Minería, Platinum Minería
+  - JEWELRY: Silver (no aplica — deshabilitado), Gold Joyería, Platinum Joyería
+  - CONSUMER: Solo Silver (su plan fijo), resto deshabilitado con mensaje "Registra cuenta empresarial"
+- Tarjeta plan actual con badge "Plan actual" y botón deshabilitado
+- Upgrade: diálogo Material con nombre plan objetivo, funcionalidades desbloqueadas con badges verdes, cargo prorrateado, input tarjeta Stripe placeholder, botón "Confirmar → SubscriptionActivated"
+- Downgrade: diálogo con funcionalidades que se perderán en rojo, fecha efectiva fin de ciclo. Bloquear si existen lotes activos en "En Planta" — listar IDs bloqueantes (HTTP 422)
+- Historial: tabla fecha/plan/monto/estado/botón descargar recibo PDF
+- Cancelación: confirmar → SubscriptionStatus=CANCELLED, acceso lectura 30 días, advertencia archivado permanente
+
+### 3. Mineral Extraction & Offline Ops (Santiago Baldeon)
+**Entidades:** `MineralBatch`, `GpsCoordinate`, `AnomalyReport`
+**MineralApi:** `registerBatch()`, `getBatches()`, `reportAnomaly()`, `generateQr()`, `syncOfflineQueue()`, `getAnomalyAlerts()`
+**MineralStore** con Angular Signals
+**OfflineQueueService:** usa IndexedDB, timestamp sellado, firma digital local, persiste ante cierre de sesión
+
+Vistas:
+- `/mineral/register` — Formulario: GPS capturado automáticamente, tipo mineral, peso (kg). Validador custom: coordenadas en zona autorizada (radio 500m contra lista mock). Si fuera de zona: bloquear sin generar ID. Si peso inválido por tipo (ej. Oro > 1000 kg): error con rango esperado. Al confirmar exitoso: ID `OT-YYYY-NNNN`, estado "En Origen", `MineralExtracted` en blockchain mock, comprobante con hash TX. Header muestra banner "Modo Offline" + contador de pendientes cuando sin conexión
+- `/mineral/alerts` — Panel de alertas automáticas: `WeightDiscrepancy` (diff > 2%), `StateSkipped` (etapa omitida sin TransportStarted), `DelayedTransport` (sin GPS > tiempo máximo). Cada alerta: ID lote, tipo, descripción, timestamp
+- Formulario reporte anomalía — Descripción, categoría (peso incorrecto / contaminación / sellado violado), evidencia fotográfica. Al confirmar: `isBlocked=true`, evento `AnomalyDetected`, badge rojo "Bloqueado por Anomalía" en tarjeta del lote
+- Cola offline — Visualizar registros pendientes en IndexedDB. Botón sync manual. Al recuperar conexión: sincronización automática en orden timestamp, descarta duplicados por batchId, notificación éxito, retoma desde punto de interrupción en fallo parcial
+- `/mineral/qr` — Seleccionar lote, llamar `generateQr()`. Si `isBlocked=true`: HTTP 422 con motivo. Si trazabilidad incompleta: HTTP 422. Si exitoso: preview PNG del QR con firma digital, botón descarga directa
+
+### 4. Custody Chain & Logistics (Ethan Yi)
+**Entidades:** `CustodyTransfer`, `LocationUpdate`
+**CustodyApi:** `acceptCustody()`, `updateLocation()`, `getCustodyHistory()`, `getLocationHistory()`
+**CustodyStore** con Angular Signals
+
+Vistas:
+- `/custody/transfer` — Componente escaneo QR (API cámara) + alternativa ingreso manual formato `OT-YYYY-NNNN`. Al escanear: recuperar lote, validar `isBlocked=false` Y estado "En Origen" (si bloqueado o estado incorrecto: mensaje específico, sin `TransportStarted`). Al confirmar: `TransportStarted`, estado → "En Tránsito", captura GPS punto de recepción
+- `/custody/location` — Mapa de ruta actualizable con marcadores GPS. Formulario nueva ubicación. Alerta `DelayedTransport` en naranja cuando supera tiempo máximo de ruta sin actualización
+
+### 5. Refinery Processing (Adrián Armestar) — Solo Platinum Minería
+**Si plan ≠ Platinum Minería:** mostrar muro de upgrade explicando las funcionalidades bloqueadas
+**Entidades:** `RefineryBatch`, `SubLot`, `ShrinkageRecord`
+**RefineryApi:** `receiveBatch()`, `splitBatch()`, `registerShrinkage()`, `getProcessingHistory()`
+**RefineryStore** con Angular Signals
+
+Vistas:
+- `/refinery/receive` — Escanear QR lote, validar trazabilidad completa (`MineralExtracted → TransportStarted → BatchReceived` sin gaps). Si peso difiere > 2% del peso de origen: alerta `WeightDiscrepancy` automática + bloquear lote. Si válido: evento `BatchReceived` con timestamp y ubicación refinería
+- `/refinery/split/:batchId` — Peso lote padre fijo, N campos dinámicos de sublotes. Validar suma exacta = peso padre. Al confirmar: IDs sublotes con `parentBatchId`, evento `ChildBatchCreated`. Mostrar listado de sublotes generados con herencia visual
+- `/refinery/sublots` — Tabla sublotes: ID, parentBatchId, peso, evento, estado actual. Link para navegar al detalle del lote padre
+- `/refinery/shrinkage` — Campos: porcentaje merma, tipo pérdida (evaporación / residuo / contaminación), lote asociado. Indicador de eficiencia: verde si dentro del rango objetivo por tipo de mineral, rojo si lo supera
+
+### 6. Jewelry Inventory & Certification (Katty Philco)
+**Entidades:** `JewelryProduct`, `CertifiedMaterial`, `ExternalMaterial`
+**JewelryApi:** `receiveMaterial()`, `registerExternalMaterial()`, `getInventory()`, `certifyProduct()`, `generateCertificate()`, `downloadCertificate()`
+**JewelryStore** con Angular Signals
+
+Vistas:
+- Dashboard joyería `/dashboard` — Métricas: stock certificado total (g), certificaciones emitidas, rechazos, recepciones pendientes. Inventario resumen con separación Stock Certificado (verde) / Stock Externo (gris). Últimas recepciones con resultado. Alertas de calidad. Gráfico de certificaciones por semana. Acciones rápidas
+- `/jewelry/inventory` — Dos secciones completamente separadas sin vista combinada: Stock Certificado (`isCertifiedSource: true`, etiqueta verde) y Stock Externo (`isCertifiedSource: false`, etiqueta gris, `canGenerateCertificate: false`). Nunca mezclarlos
+- `/jewelry/receive` — Scanner QR lote OpalTrace. Validar trazabilidad completa (`MineralExtracted → TransportStarted → LocationUpdated → BatchReceived`). Si `isBlocked=true`: rechazar con motivo. Si válido: clasificar como Stock Certificado con `isCertifiedSource=true`
+- `/jewelry/external` — Campo `externalSupplier` obligatorio (bloquea submit si vacío). Al confirmar: `isCertifiedSource=false`, `canGenerateCertificate=false`. Advertencia visible: "No podrá recibir certificación OpalTrace"
+- `/jewelry/certify` — Validación automática antes de habilitar botón: historial completo sin gaps, `isBlocked=false` en todos los lotes, sin anomalías activas, `isCertifiedSource=true` en TODOS los materiales, herencia sublotes (`parentBatchId` + suma pesos). Si válido: `CertificationState=CERTIFIED`, `CertificationGranted`. Si inválido: HTTP 422 + `CertificationRejected` con motivo específico por lote. Solo disponible si producto tiene `CertificationState=CERTIFIED`: botón generar PDF con QR verificable `CERT-YYYY-NNNN`, firma digital, descarga directa, evento `CertificateDownloaded`
+- `/jewelry/sublots` (Solo Platinum Joyería) — Sublotes recibidos con referencia `parentBatchId`, validación herencia
+
+### 7. Consumer Experience (Ethan Yi)
+**Entidades:** `VerificationResult`, `GeographicRoute`
+**ConsumerApi:** `verifyQr()`, `getTraceabilityMap()`, `registerVerificationEvent()`
+**ConsumerStore** con Angular Signals
+
+Vistas — **accesibles SIN autenticación** (excluidas del AuthGuard):
+- `/verify/:certificateId` — Indicador verde "Producto Auténtico Certificado" + número `CERT-YYYY-NNNN` si `CertificationState=CERTIFIED` y firma válida. Indicador rojo "Autenticidad No Verificable" + motivo específico (QR no registrado / Certificado revocado / Anomalía detectada en lote [ID]) si no. Mostrar recorrido completo de trazabilidad. Registrar evento `AuthenticityVerified` con timestamp. Sin requerir login ni registro
+- `/verify/:certificateId/map` — Mapa interactivo con marcadores por tipo de evento (extracción/transporte/refinería/joyería). Clic en marcador: fecha + actor + hash blockchain + link explorador público. Línea continua entre puntos GPS. Línea punteada para gaps de cobertura. Evento `TraceabilityViewed`
+- `/verify` — Input código manual + escaneo QR para buscar certificado
+
+### 8. Analytics (Ethan Yi)
+**Entidades:** `OperationalMetrics`, `ShrinkageRecord`, `EsgReport`
+**AnalyticsApi:** `getMetrics()`, `getShrinkageData()`, `getEsgReport()`, `getComparativeAnalysis()`, `exportPdfReport()`
+**AnalyticsStore** con Angular Signals
+
+Vistas:
+- `/analytics/dashboard` — 4 tarjetas `aria-live="polite"`: total lotes por estado, lotes en tránsito con última ubicación, anomalías activas, tiempo promedio por etapa. Filtro de período temporal. Disponible plan Gold y Platinum
+- `/analytics/shrinkage` — Gráficos porcentaje merma por lote/período/tipo mineral. Indicador eficiencia real vs objetivo. `aria-label` en todos los elementos del gráfico. Plan Gold y Platinum
+- `/analytics/esg` (Solo Platinum — distinto por segmento):
+  - Platinum Minería: indicadores ESG de extracción (CO₂ evitado, lotes GPS verificados, cumplimiento ético). Exportar PDF
+  - Platinum Joyería: indicadores ESG de certificación (joyas con origen ético, certificados revocados, verificaciones consumidor). Exportar PDF
+- `/analytics/comparative` (Solo Platinum — distinto por segmento):
+  - Platinum Minería: selector de 2 períodos + gráficos comparativos de métricas de lotes
+  - Platinum Joyería: selector de 2 períodos + gráficos comparativos de certificaciones emitidas
+  - Para plan Gold de cualquier segmento: badge "Plan Platinum requerido" + botón upgrade
+
+---
+
+Consideraciones: 
+Cuando un consumidor final vaya a subscipción, va ver la card de su plan silver y las de los planes Gold y PLatinum solo que bloqueadas sin poder acceder a menos que registre una empresa.
+debajo de eso sale lo de historial de facturación
+caso similar con el supervisor minero y admin de joyería, pero en este caso solo les sale las Card de Gold y Platinum, no aparece la Silver.
+Los precios de estas:
+Silver: $15
+Gold: $79
+Platinum $149
+
+---
+
+
+## DISEÑO VISUAL (basarse en la carpeta OpalTrace-mockups no en la carpeta PNG)
+
+- Color primario navbar:`#3F816C` (al 100%)
+- Color primario sidebar: `#3F816C` (al 85%)
+- Color resaltado en el sidebar: `#8DD3C6` (al 85%)
+- Color primario botones: `#FF914D`
+- Fondo contenido: `#FFFAF1`
+- Fuente: Poppins (cambia entre bold y regular)
+
+---

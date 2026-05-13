@@ -1,0 +1,739 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif}
+:root{--g:#2D6A5A;--g2:#1e4d40;--o:#E8652A;--o2:#f07a45;--be:#F5E6C8;--r:12px;--rs:8px}
+.shell{background:var(--color-background-tertiary);border-radius:16px;overflow:hidden;border:0.5px solid var(--color-border-tertiary)}
+.topbar{background:var(--g);display:flex;align-items:center;justify-content:space-between;padding:10px 16px}
+.topbar-logo{display:flex;align-items:center;gap:8px}
+.gem{width:28px;height:28px;border-radius:50%;background:var(--be);display:flex;align-items:center;justify-content:center}
+.gem i{color:var(--g);font-size:13px}
+.logo-t{color:#fff;font-size:12px;font-weight:500;line-height:1.2}
+.logo-t span{font-size:10px;color:rgba(255,255,255,0.65);display:block}
+.user-chip{background:rgba(255,255,255,0.15);border-radius:20px;padding:3px 10px 3px 4px;display:flex;align-items:center;gap:6px}
+.user-av{width:22px;height:22px;border-radius:50%;background:var(--be);display:flex;align-items:center;justify-content:center}
+.user-av i{color:var(--g);font-size:11px}
+.user-chip span{color:#fff;font-size:11px}
+.layout{display:flex;min-height:580px}
+.sidebar{width:180px;background:var(--color-background-primary);border-right:0.5px solid var(--color-border-tertiary);flex-shrink:0;padding:12px 0}
+.nav-section{padding:0 12px;margin-bottom:4px;font-size:10px;color:var(--color-text-secondary);font-weight:500;letter-spacing:0.04em;margin-top:12px}
+.nav-item{display:flex;align-items:center;gap:8px;padding:8px 14px;cursor:pointer;font-size:12px;color:var(--color-text-secondary);border-left:3px solid transparent;transition:all 0.1s}
+.nav-item:hover{background:var(--color-background-secondary);color:var(--color-text-primary)}
+.nav-item.active{background:#e8f3ef;color:var(--g);border-left-color:var(--g);font-weight:500}
+.nav-item i{font-size:15px;flex-shrink:0}
+.nav-badge{margin-left:auto;background:#fef3ee;color:var(--o);border-radius:10px;padding:1px 7px;font-size:10px;font-weight:500}
+.nav-badge.red{background:#fef0f0;color:#c53030}
+.nav-badge.green{background:#e8f3ef;color:#085041}
+.main{flex:1;overflow:hidden}
+.view{display:none;padding:20px}
+.view.active{display:block}
+.page-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px}
+.page-title{font-size:16px;font-weight:500;color:var(--color-text-primary)}
+.page-sub{font-size:12px;color:var(--color-text-secondary);margin-top:2px}
+.btn-primary{background:var(--o);color:#fff;border:none;padding:8px 14px;border-radius:var(--rs);font-size:12px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn-primary:hover{background:var(--o2)}
+.btn-outline{background:transparent;color:var(--color-text-secondary);border:0.5px solid var(--color-border-secondary);padding:8px 14px;border-radius:var(--rs);font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn-outline:hover{background:var(--color-background-secondary)}
+.btn-green{background:var(--g);color:#fff;border:none;padding:8px 14px;border-radius:var(--rs);font-size:12px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
+.stat-card{background:var(--color-background-secondary);border-radius:var(--rs);padding:12px}
+.stat-val{font-size:20px;font-weight:500;color:var(--color-text-primary)}
+.stat-label{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+.stat-delta{font-size:10px;margin-top:4px;display:flex;align-items:center;gap:3px}
+.delta-up{color:#1a7a4a}
+.delta-warn{color:#c47d0a}
+.table-wrap{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--r);overflow:hidden}
+.table-toolbar{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.table-search{display:flex;align-items:center;gap:6px;background:var(--color-background-secondary);border-radius:6px;padding:5px 10px;flex:1;max-width:200px}
+.table-search i{font-size:14px;color:var(--color-text-secondary)}
+.table-search input{border:none;background:transparent;font-size:12px;color:var(--color-text-primary);width:100%;outline:none}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th{font-size:11px;font-weight:500;color:var(--color-text-secondary);padding:8px 12px;text-align:left;border-bottom:0.5px solid var(--color-border-tertiary);background:var(--color-background-secondary)}
+td{font-size:12px;color:var(--color-text-primary);padding:9px 12px;border-bottom:0.5px solid var(--color-border-tertiary)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--color-background-secondary)}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:500}
+.badge-green{background:#e8f3ef;color:#085041}
+.badge-orange{background:#fef3ee;color:#7a3010}
+.badge-red{background:#fef0f0;color:#7a1f1f}
+.badge-blue{background:#e6f1fb;color:#0c447c}
+.badge-gray{background:var(--color-background-secondary);color:var(--color-text-secondary)}
+.action-btn{background:transparent;border:none;cursor:pointer;padding:4px 6px;border-radius:4px;color:var(--color-text-secondary);font-size:13px}
+.action-btn:hover{background:var(--color-background-secondary)}
+.form-section{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--r);padding:16px;margin-bottom:14px}
+.form-section-title{font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.form-section-title i{font-size:15px;color:var(--g)}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fg{display:flex;flex-direction:column;gap:4px}
+.fg.full{grid-column:1/-1}
+.flabel{font-size:11px;color:var(--color-text-secondary);font-weight:500}
+.finput{padding:7px 10px;border-radius:6px;border:0.5px solid var(--color-border-secondary);font-size:12px;color:var(--color-text-primary);background:var(--color-background-primary);width:100%}
+.finput:focus{outline:none;border-color:var(--g)}
+.fselect{padding:7px 10px;border-radius:6px;border:0.5px solid var(--color-border-secondary);font-size:12px;color:var(--color-text-primary);background:var(--color-background-primary);width:100%}
+.inv-section{border-radius:var(--r);overflow:hidden;margin-bottom:14px;border:0.5px solid var(--color-border-tertiary)}
+.inv-header{padding:10px 14px;display:flex;align-items:center;justify-content:space-between}
+.inv-header-cert{background:#e8f3ef;border-bottom:0.5px solid #9FE1CB}
+.inv-header-ext{background:#fef3ee;border-bottom:0.5px solid #f5c4a0}
+.inv-title-cert{font-size:13px;font-weight:500;color:#085041;display:flex;align-items:center;gap:6px}
+.inv-title-ext{font-size:13px;font-weight:500;color:#7a3010;display:flex;align-items:center;gap:6px}
+.cert-card{background:var(--color-background-primary);padding:10px 14px;border-bottom:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cert-card:last-child{border-bottom:none}
+.cert-info{flex:1}
+.cert-id{font-size:11px;font-family:monospace;color:var(--g);background:#e8f3ef;padding:2px 7px;border-radius:4px;display:inline-block;margin-bottom:4px}
+.cert-name{font-size:12px;font-weight:500;color:var(--color-text-primary)}
+.cert-meta{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+.cert-weight{font-size:13px;font-weight:500;color:var(--color-text-primary);text-align:right;white-space:nowrap}
+.mix-alert{background:#fef0f0;border:1.5px solid #F09595;border-radius:var(--r);padding:16px;margin-bottom:14px}
+.mix-alert-title{font-size:14px;font-weight:500;color:#7a1f1f;display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.mix-alert-body{font-size:12px;color:#A32D2D;line-height:1.6;margin-bottom:12px}
+.mix-items{display:flex;gap:10px;margin-bottom:12px}
+.mix-item{flex:1;border-radius:var(--rs);padding:10px;text-align:center}
+.mix-item-cert{background:#e8f3ef;border:1px solid #9FE1CB}
+.mix-item-ext{background:#fef0f0;border:1px solid #F09595}
+.mix-item-label{font-size:10px;font-weight:500;margin-bottom:4px}
+.mix-item-val{font-size:12px;font-weight:500}
+.mix-item-cert .mix-item-label{color:#085041}
+.mix-item-ext .mix-item-label{color:#7a1f1f}
+.mix-item-cert .mix-item-val{color:#0F6E56}
+.mix-item-ext .mix-item-val{color:#c53030}
+.cert-wizard{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--r);overflow:hidden}
+.cert-step{padding:14px 16px;border-bottom:0.5px solid var(--color-border-tertiary);display:flex;align-items:flex-start;gap:12px}
+.cert-step:last-child{border-bottom:none}
+.step-num{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;flex-shrink:0}
+.step-num.done{background:#e8f3ef;color:var(--g)}
+.step-num.active{background:var(--o);color:#fff}
+.step-num.pending{background:var(--color-background-secondary);color:var(--color-text-secondary)}
+.step-body-title{font-size:13px;font-weight:500;color:var(--color-text-primary)}
+.step-body-sub{font-size:11px;color:var(--color-text-secondary);margin-top:3px;line-height:1.5}
+.pdf-preview{background:var(--color-background-secondary);border-radius:var(--rs);padding:16px;margin-bottom:14px;display:flex;gap:16px;align-items:center}
+.pdf-icon{width:56px;height:72px;background:var(--color-background-primary);border:0.5px solid var(--color-border-secondary);border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0}
+.pdf-icon i{font-size:22px;color:#c53030}
+.pdf-icon span{font-size:9px;color:#c53030;font-weight:500;margin-top:2px}
+.qr-mini{width:48px;height:48px;border:1.5px solid var(--g);border-radius:6px;background:#e8f3ef;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.qr-mini i{font-size:22px;color:var(--g)}
+.info-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:0.5px solid var(--color-border-tertiary);font-size:12px}
+.info-row:last-child{border-bottom:none}
+.info-label{color:var(--color-text-secondary)}
+.info-val{font-weight:500;color:var(--color-text-primary)}
+</style>
+
+<h2 class="sr-only">Panel completo de Joyería en OpalTrace — inventario certificado, recepción de material, bloqueo de mezcla, certificación y descarga de PDF</h2>
+
+<div class="shell">
+  <div class="topbar">
+    <div class="topbar-logo">
+      <div class="gem"><i class="ti ti-diamond" aria-hidden="true"></i></div>
+      <div class="logo-t">OpalTrace <span>BY MINEX · Joyería</span></div>
+    </div>
+    <div class="user-chip">
+      <div class="user-av"><i class="ti ti-user" aria-hidden="true"></i></div>
+      <span>Joyería Dorada SAC</span>
+    </div>
+  </div>
+
+  <div class="layout">
+    <nav class="sidebar" aria-label="Navegación principal">
+      <div class="nav-section">General</div>
+      <div class="nav-item active" onclick="showView('dashboard')" id="nav-dashboard">
+        <i class="ti ti-home" aria-hidden="true"></i> Inicio
+      </div>
+      <div class="nav-section">Inventario</div>
+      <div class="nav-item" onclick="showView('inventario')" id="nav-inventario">
+        <i class="ti ti-layers-difference" aria-hidden="true"></i> Mi inventario
+      </div>
+      <div class="nav-item" onclick="showView('recepcion')" id="nav-recepcion">
+        <i class="ti ti-package-import" aria-hidden="true"></i> Recibir material
+      </div>
+      <div class="nav-item" onclick="showView('externo')" id="nav-externo">
+        <i class="ti ti-package" aria-hidden="true"></i> Material externo
+      </div>
+      <div class="nav-section">Certificación</div>
+      <div class="nav-item" onclick="showView('fabricacion')" id="nav-fabricacion">
+        <i class="ti ti-tool" aria-hidden="true"></i> Orden de fabricación
+        <span class="nav-badge red" id="badge-mix">!</span>
+      </div>
+      <div class="nav-item" onclick="showView('certificar')" id="nav-certificar">
+        <i class="ti ti-certificate" aria-hidden="true"></i> Certificar producto
+      </div>
+      <div class="nav-item" onclick="showView('descargar')" id="nav-descargar">
+        <i class="ti ti-file-download" aria-hidden="true"></i> Descargar PDF
+        <span class="nav-badge green">3</span>
+      </div>
+    </nav>
+
+    <div class="main">
+
+      <!-- DASHBOARD -->
+      <div class="view active" id="view-dashboard">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Bienvenida, Joyería Dorada SAC</div>
+            <div class="page-sub">Plan Gold · Lima, Perú · Hoy, 7 mayo 2026</div>
+          </div>
+          <button class="btn-primary" onclick="showView('recepcion')">
+            <i class="ti ti-package-import" aria-hidden="true"></i> Recibir material
+          </button>
+        </div>
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-val" style="color:var(--g)">842 g</div>
+            <div class="stat-label">Stock certificado</div>
+            <div class="stat-delta delta-up"><i class="ti ti-shield-check" style="font-size:11px" aria-hidden="true"></i> OpalTrace verificado</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val">320 g</div>
+            <div class="stat-label">Material externo</div>
+            <div class="stat-delta" style="color:var(--color-text-secondary)"><i class="ti ti-lock" style="font-size:11px" aria-hidden="true"></i> Sin sello disponible</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val">7</div>
+            <div class="stat-label">Certificados emitidos</div>
+            <div class="stat-delta delta-up"><i class="ti ti-trending-up" style="font-size:11px" aria-hidden="true"></i> +2 esta semana</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val" style="color:#c53030">1</div>
+            <div class="stat-label">Mezcla bloqueada</div>
+            <div class="stat-delta" style="color:#c53030"><i class="ti ti-alert-triangle" style="font-size:11px" aria-hidden="true"></i> Requiere revisión</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+          <div class="table-wrap">
+            <div class="table-toolbar">
+              <span style="font-size:13px;font-weight:500;color:var(--color-text-primary)">Últimas recepciones</span>
+            </div>
+            <table>
+              <thead><tr><th>Lote OpalTrace</th><th>Material</th><th>Peso</th><th>Estado</th></tr></thead>
+              <tbody>
+                <tr><td style="font-family:monospace;font-size:11px;color:var(--g)">OT-2026-0035</td><td>Oro</td><td>155 g</td><td><span class="badge badge-green">Certificado</span></td></tr>
+                <tr><td style="font-family:monospace;font-size:11px;color:var(--g)">OT-2026-0031</td><td>Plata</td><td>280 g</td><td><span class="badge badge-green">Certificado</span></td></tr>
+                <tr><td style="font-family:monospace;font-size:11px;color:var(--g)">OT-2026-0028</td><td>Oro</td><td>407 g</td><td><span class="badge badge-green">Certificado</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="table-wrap">
+            <div class="table-toolbar">
+              <span style="font-size:13px;font-weight:500;color:var(--color-text-primary)">Certificados recientes</span>
+              <button class="btn-outline" style="font-size:11px;padding:5px 10px" onclick="showView('descargar')"><i class="ti ti-download" aria-hidden="true"></i> Ver todos</button>
+            </div>
+            <table>
+              <thead><tr><th>Producto</th><th>Fecha</th><th>Acción</th></tr></thead>
+              <tbody>
+                <tr><td>Anillo Solitario</td><td style="color:var(--color-text-secondary)">05/05</td><td><button class="action-btn" onclick="showView('descargar')"><i class="ti ti-download" aria-hidden="true"></i></button></td></tr>
+                <tr><td>Collar Heritage</td><td style="color:var(--color-text-secondary)">03/05</td><td><button class="action-btn" onclick="showView('descargar')"><i class="ti ti-download" aria-hidden="true"></i></button></td></tr>
+                <tr><td>Pulsera Aurum</td><td style="color:var(--color-text-secondary)">01/05</td><td><button class="action-btn" onclick="showView('descargar')"><i class="ti ti-download" aria-hidden="true"></i></button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- INVENTARIO -->
+      <div class="view" id="view-inventario">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Mi inventario</div>
+            <div class="page-sub">US22 · US23 · Separación estricta entre stock certificado y externo</div>
+          </div>
+        </div>
+
+        <div class="inv-section">
+          <div class="inv-header inv-header-cert">
+            <div class="inv-title-cert">
+              <i class="ti ti-shield-check" aria-hidden="true"></i> Stock certificado OpalTrace
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span class="badge badge-green" style="padding:4px 10px">842 g total</span>
+              <span style="font-size:10px;color:#085041">Sello disponible</span>
+            </div>
+          </div>
+          <div class="cert-card">
+            <div class="cert-info">
+              <div class="cert-id">OT-2026-0035</div>
+              <div class="cert-name">Oro 18k — Cajamarca Norte</div>
+              <div class="cert-meta">Recibido: 01/05/2026 · Trazabilidad íntegra · Origen verificado</div>
+            </div>
+            <div style="text-align:right">
+              <div class="cert-weight">155 g</div>
+              <span class="badge badge-green" style="margin-top:4px"><i class="ti ti-shield-check" style="font-size:10px" aria-hidden="true"></i> Certificable</span>
+            </div>
+          </div>
+          <div class="cert-card">
+            <div class="cert-info">
+              <div class="cert-id">OT-2026-0031</div>
+              <div class="cert-name">Plata 925 — La Libertad</div>
+              <div class="cert-meta">Recibido: 28/04/2026 · Trazabilidad íntegra · Origen verificado</div>
+            </div>
+            <div style="text-align:right">
+              <div class="cert-weight">280 g</div>
+              <span class="badge badge-green" style="margin-top:4px"><i class="ti ti-shield-check" style="font-size:10px" aria-hidden="true"></i> Certificable</span>
+            </div>
+          </div>
+          <div class="cert-card">
+            <div class="cert-info">
+              <div class="cert-id">OT-2026-0028</div>
+              <div class="cert-name">Oro 24k — Cajamarca Sur</div>
+              <div class="cert-meta">Recibido: 22/04/2026 · Trazabilidad íntegra · Origen verificado</div>
+            </div>
+            <div style="text-align:right">
+              <div class="cert-weight">407 g</div>
+              <span class="badge badge-green" style="margin-top:4px"><i class="ti ti-shield-check" style="font-size:10px" aria-hidden="true"></i> Certificable</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="inv-section">
+          <div class="inv-header inv-header-ext">
+            <div class="inv-title-ext">
+              <i class="ti ti-package" aria-hidden="true"></i> Material externo (sin trazabilidad OpalTrace)
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span class="badge badge-orange" style="padding:4px 10px">320 g total</span>
+              <span style="font-size:10px;color:#7a3010"><i class="ti ti-lock" style="font-size:10px" aria-hidden="true"></i> Sin sello</span>
+            </div>
+          </div>
+          <div class="cert-card">
+            <div class="cert-info">
+              <div style="font-size:11px;color:var(--o);font-family:monospace;background:#fef3ee;padding:2px 7px;border-radius:4px;display:inline-block;margin-bottom:4px">EXT-2026-0012</div>
+              <div class="cert-name">Oro — Proveedor externo</div>
+              <div class="cert-meta">Proveedor: Comercial Lima Metales · Ingreso: 15/04/2026</div>
+            </div>
+            <div style="text-align:right">
+              <div class="cert-weight">200 g</div>
+              <span class="badge badge-red" style="margin-top:4px"><i class="ti ti-lock" style="font-size:10px" aria-hidden="true"></i> No certificable</span>
+            </div>
+          </div>
+          <div class="cert-card">
+            <div class="cert-info">
+              <div style="font-size:11px;color:var(--o);font-family:monospace;background:#fef3ee;padding:2px 7px;border-radius:4px;display:inline-block;margin-bottom:4px">EXT-2026-0009</div>
+              <div class="cert-name">Plata — Proveedor externo</div>
+              <div class="cert-meta">Proveedor: Metales del Sur SRL · Ingreso: 10/04/2026</div>
+            </div>
+            <div style="text-align:right">
+              <div class="cert-weight">120 g</div>
+              <span class="badge badge-red" style="margin-top:4px"><i class="ti ti-lock" style="font-size:10px" aria-hidden="true"></i> No certificable</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="background:var(--color-background-secondary);border-radius:var(--rs);padding:10px 14px;font-size:11px;color:var(--color-text-secondary)">
+          <i class="ti ti-info-circle" style="vertical-align:-2px;margin-right:4px" aria-hidden="true"></i>
+          El material externo y el certificado están completamente separados. El sistema <strong>bloquea automáticamente</strong> cualquier operación que intente combinarlos. El material externo nunca puede recibir el sello OpalTrace.
+        </div>
+      </div>
+
+      <!-- RECEPCIÓN DE MATERIAL -->
+      <div class="view" id="view-recepcion">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Recibir material OpalTrace</div>
+            <div class="page-sub">US22 · Solo material con QR OpalTrace válido puede ingresar al stock certificado</div>
+          </div>
+        </div>
+
+        <div id="rec-idle">
+          <div class="form-section">
+            <div class="form-section-title"><i class="ti ti-qrcode" aria-hidden="true"></i> Escanear o ingresar QR del lote</div>
+            <div class="fgrid">
+              <div class="fg">
+                <div class="flabel">ID del lote OpalTrace</div>
+                <input class="finput" type="text" id="qr-input" placeholder="OT-2026-XXXX o escanear QR">
+              </div>
+              <div class="fg" style="justify-content:flex-end">
+                <div class="flabel">&nbsp;</div>
+                <div style="display:flex;gap:8px">
+                  <button class="btn-green" onclick="verifyQR('ok')"><i class="ti ti-qrcode" aria-hidden="true"></i> Simular QR válido</button>
+                  <button class="btn-outline" onclick="verifyQR('bad')"><i class="ti ti-x" aria-hidden="true"></i> Simular QR inválido</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="rec-ok" style="display:none">
+          <div style="background:#e8f3ef;border:1px solid #9FE1CB;border-radius:var(--rs);padding:12px 16px;margin-bottom:14px;display:flex;align-items:center;gap:10px">
+            <i class="ti ti-shield-check" style="color:var(--g);font-size:20px" aria-hidden="true"></i>
+            <div>
+              <div style="font-size:13px;font-weight:500;color:#085041">QR verificado — trazabilidad íntegra confirmada</div>
+              <div style="font-size:11px;color:#0F6E56;margin-top:2px">Lote OT-2026-0042 · Oro 18k · 240 g · Certificado · Cadena completa desde origen</div>
+            </div>
+          </div>
+          <div class="form-section">
+            <div class="form-section-title"><i class="ti ti-package-import" aria-hidden="true"></i> Confirmar recepción</div>
+            <div class="fgrid">
+              <div class="fg"><div class="flabel">Lote verificado</div><input class="finput" value="OT-2026-0042" readonly style="color:var(--g)"></div>
+              <div class="fg"><div class="flabel">Material</div><input class="finput" value="Oro 18k — Cajamarca Norte" readonly style="color:var(--color-text-secondary)"></div>
+              <div class="fg"><div class="flabel">Peso recibido (g)</div><input class="finput" type="number" value="240"></div>
+              <div class="fg"><div class="flabel">Fecha de recepción</div><input class="finput" type="date" value="2026-05-07"></div>
+              <div class="fg full"><div class="flabel">Observaciones (opcional)</div><input class="finput" placeholder="Sin observaciones"></div>
+            </div>
+            <div style="margin-top:12px;display:flex;gap:8px">
+              <button class="btn-green" onclick="confirmRec()"><i class="ti ti-check" aria-hidden="true"></i> Confirmar y agregar a stock certificado</button>
+              <button class="btn-outline" onclick="resetRec()">Cancelar</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="rec-bad" style="display:none">
+          <div style="background:#fef0f0;border:1px solid #F09595;border-radius:var(--rs);padding:14px 16px;margin-bottom:14px">
+            <div style="display:flex;align-items:flex-start;gap:10px">
+              <i class="ti ti-alert-circle" style="color:#c53030;font-size:20px;flex-shrink:0" aria-hidden="true"></i>
+              <div>
+                <div style="font-size:13px;font-weight:500;color:#7a1f1f">QR no válido — material rechazado</div>
+                <div style="font-size:11px;color:#A32D2D;margin-top:4px;line-height:1.6">El código escaneado no existe en el sistema OpalTrace o el lote tiene anomalías activas. Este material <strong>no puede ingresar al stock certificado</strong>. Si el material es de origen externo, regístralo como material externo.</div>
+                <div style="display:flex;gap:8px;margin-top:10px">
+                  <button class="btn-outline" style="font-size:11px" onclick="resetRec()">Intentar con otro QR</button>
+                  <button class="btn-outline" style="font-size:11px" onclick="showView('externo')"><i class="ti ti-package" aria-hidden="true"></i> Registrar como externo</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="rec-done" style="display:none">
+          <div style="background:#e8f3ef;border:1px solid #9FE1CB;border-radius:var(--rs);padding:14px 16px">
+            <div style="display:flex;align-items:center;gap:10px">
+              <i class="ti ti-circle-check" style="color:var(--g);font-size:22px" aria-hidden="true"></i>
+              <div>
+                <div style="font-size:13px;font-weight:500;color:#085041">Material agregado al stock certificado — evento MaterialReceived registrado</div>
+                <div style="font-size:11px;color:#0F6E56;margin-top:2px">OT-2026-0042 · 240 g de Oro · Clasificado como Stock Certificado · No puede asociarse con material externo</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MATERIAL EXTERNO -->
+      <div class="view" id="view-externo">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Registrar material externo</div>
+            <div class="page-sub">US23 · Material sin QR OpalTrace — nunca podrá recibir sello de autenticidad</div>
+          </div>
+        </div>
+        <div style="background:#fef3ee;border:1px solid #f5c4a0;border-radius:var(--rs);padding:12px 14px;margin-bottom:16px;display:flex;align-items:flex-start;gap:8px">
+          <i class="ti ti-lock" style="color:var(--o);font-size:18px;flex-shrink:0" aria-hidden="true"></i>
+          <div style="font-size:12px;color:#7a3010;line-height:1.6">Al registrar material externo, el sistema lo clasifica automáticamente como <strong>Stock Externo</strong> e inhabilita permanentemente la generación de cualquier certificado OpalTrace para ese material. Esta clasificación es inmutable.</div>
+        </div>
+        <div class="form-section">
+          <div class="form-section-title"><i class="ti ti-package" aria-hidden="true"></i> Datos del material externo</div>
+          <div class="fgrid">
+            <div class="fg"><div class="flabel">Tipo de material</div><select class="fselect"><option>Oro</option><option>Plata</option><option>Cobre</option><option>Otro</option></select></div>
+            <div class="fg"><div class="flabel">Peso (g)</div><input class="finput" type="number" placeholder="Ej: 150"></div>
+            <div class="fg full"><div class="flabel">Proveedor de origen <span style="color:var(--o)">*</span></div><input class="finput" type="text" placeholder="Razón social del proveedor (obligatorio)"></div>
+            <div class="fg"><div class="flabel">RUC del proveedor</div><input class="finput" type="text" placeholder="20XXXXXXXXX"></div>
+            <div class="fg"><div class="flabel">Fecha de ingreso</div><input class="finput" type="date" value="2026-05-07"></div>
+            <div class="fg full"><div class="flabel">Guía de remisión / factura N°</div><input class="finput" type="text" placeholder="Documento de respaldo"></div>
+          </div>
+          <div style="margin-top:12px">
+            <button class="btn-primary" onclick="submitExterno()"><i class="ti ti-package" aria-hidden="true"></i> Registrar como material externo</button>
+          </div>
+        </div>
+        <div id="externo-done" style="display:none;background:#fef3ee;border:1px solid #f5c4a0;border-radius:var(--rs);padding:12px 16px">
+          <div style="display:flex;align-items:center;gap:8px">
+            <i class="ti ti-lock" style="color:var(--o);font-size:18px" aria-hidden="true"></i>
+            <div style="font-size:13px;font-weight:500;color:#7a3010">Material registrado como Stock Externo — ID EXT-2026-0013 asignado. Sello OpalTrace inhabilitado permanentemente.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ORDEN DE FABRICACIÓN / MEZCLA BLOQUEADA -->
+      <div class="view" id="view-fabricacion">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Orden de fabricación</div>
+            <div class="page-sub">US24 · El sistema bloquea automáticamente la mezcla de material certificado y externo</div>
+          </div>
+          <button class="btn-primary" onclick="newOrder()"><i class="ti ti-plus" aria-hidden="true"></i> Nueva orden</button>
+        </div>
+
+        <div id="mix-blocked" class="mix-alert">
+          <div class="mix-alert-title">
+            <i class="ti ti-shield-x" aria-hidden="true"></i> Orden bloqueada — intento de mezcla detectado
+          </div>
+          <div class="mix-alert-body">
+            La orden OF-2026-0018 intentó combinar material certificado OpalTrace con material externo. El sistema bloqueó la operación automáticamente y registró el evento <strong>MixingAttemptBlocked</strong>. Ningún certificado fue generado.
+          </div>
+          <div class="mix-items">
+            <div class="mix-item mix-item-cert">
+              <div class="mix-item-label"><i class="ti ti-shield-check" style="font-size:10px" aria-hidden="true"></i> Stock certificado</div>
+              <div class="mix-item-val">OT-2026-0035 · 80 g Oro</div>
+            </div>
+            <div style="display:flex;align-items:center;font-size:20px;color:#c53030;font-weight:500">+</div>
+            <div class="mix-item mix-item-ext">
+              <div class="mix-item-label"><i class="ti ti-lock" style="font-size:10px" aria-hidden="true"></i> Stock externo</div>
+              <div class="mix-item-val">EXT-2026-0012 · 40 g Oro</div>
+            </div>
+            <div style="display:flex;align-items:center;font-size:20px;color:#c53030;font-weight:500">=</div>
+            <div class="mix-item mix-item-ext" style="flex:0.7">
+              <div class="mix-item-label">Resultado</div>
+              <div class="mix-item-val" style="font-size:11px">BLOQUEADO</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn-outline" style="font-size:11px;color:#c53030;border-color:#F09595"><i class="ti ti-trash" aria-hidden="true"></i> Eliminar orden mixta</button>
+            <button class="btn-outline" style="font-size:11px" onclick="newOrder()"><i class="ti ti-edit" aria-hidden="true"></i> Corregir con material del mismo tipo</button>
+          </div>
+        </div>
+
+        <div id="new-order-form" style="display:none">
+          <div class="form-section">
+            <div class="form-section-title"><i class="ti ti-tool" aria-hidden="true"></i> Nueva orden de fabricación</div>
+            <div class="fgrid">
+              <div class="fg"><div class="flabel">Nombre del producto</div><input class="finput" placeholder="Ej: Anillo Solitario 18k"></div>
+              <div class="fg"><div class="flabel">Tipo de material a usar</div>
+                <select class="fselect" id="order-type" onchange="checkOrderType()">
+                  <option value="">Seleccionar...</option>
+                  <option value="cert">Solo stock certificado OpalTrace</option>
+                  <option value="ext">Solo stock externo</option>
+                  <option value="mix">Mezcla certificado + externo</option>
+                </select>
+              </div>
+            </div>
+            <div id="order-warn" style="display:none;background:#fef0f0;border:1px solid #F09595;border-radius:6px;padding:10px 12px;margin-top:10px">
+              <div style="font-size:12px;color:#7a1f1f;display:flex;align-items:center;gap:6px">
+                <i class="ti ti-shield-x" style="font-size:15px" aria-hidden="true"></i>
+                Esta combinación será <strong>bloqueada automáticamente</strong> por el sistema. Solo puedes fabricar con materiales del mismo tipo.
+              </div>
+            </div>
+            <div id="order-ok" style="display:none;background:#e8f3ef;border:1px solid #9FE1CB;border-radius:6px;padding:10px 12px;margin-top:10px">
+              <div style="font-size:12px;color:#085041;display:flex;align-items:center;gap:6px">
+                <i class="ti ti-circle-check" style="font-size:15px" aria-hidden="true"></i>
+                Orden válida. El producto resultante heredará la trazabilidad del material seleccionado.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-wrap" style="margin-top:14px">
+          <div class="table-toolbar">
+            <span style="font-size:13px;font-weight:500;color:var(--color-text-primary)">Historial de órdenes</span>
+          </div>
+          <table>
+            <thead><tr><th>ID Orden</th><th>Producto</th><th>Material</th><th>Estado</th><th>Fecha</th></tr></thead>
+            <tbody>
+              <tr><td style="font-size:11px;color:var(--color-text-secondary)">OF-2026-0018</td><td>Anillo mixto</td><td>Cert + Externo</td><td><span class="badge badge-red"><i class="ti ti-shield-x" style="font-size:10px" aria-hidden="true"></i> Bloqueada</span></td><td style="color:var(--color-text-secondary)">07/05</td></tr>
+              <tr><td style="font-size:11px;color:var(--color-text-secondary)">OF-2026-0017</td><td>Anillo Solitario</td><td>Solo certificado</td><td><span class="badge badge-green">Completada</span></td><td style="color:var(--color-text-secondary)">05/05</td></tr>
+              <tr><td style="font-size:11px;color:var(--color-text-secondary)">OF-2026-0016</td><td>Collar Heritage</td><td>Solo certificado</td><td><span class="badge badge-green">Completada</span></td><td style="color:var(--color-text-secondary)">03/05</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- CERTIFICAR PRODUCTO -->
+      <div class="view" id="view-certificar">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Certificar producto</div>
+            <div class="page-sub">US25 · El sistema valida la cadena completa antes de habilitar la certificación</div>
+          </div>
+        </div>
+
+        <div class="form-section" style="margin-bottom:14px">
+          <div class="form-section-title"><i class="ti ti-search" aria-hidden="true"></i> Seleccionar producto a certificar</div>
+          <div class="fgrid">
+            <div class="fg">
+              <div class="flabel">Producto terminado</div>
+              <select class="fselect" id="cert-product" onchange="loadCertProduct()">
+                <option value="">Seleccionar...</option>
+                <option value="ok">Anillo Solitario 18k — OF-2026-0017 — Material: OT-2026-0035</option>
+                <option value="incomplete">Collar Beta — OF-2026-0015 — Trazabilidad incompleta</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div id="cert-check-ok" style="display:none">
+          <div class="cert-wizard">
+            <div class="cert-step">
+              <div class="step-num done"><i class="ti ti-check" style="font-size:11px" aria-hidden="true"></i></div>
+              <div>
+                <div class="step-body-title">Extracción verificada</div>
+                <div class="step-body-sub">MineralExtracted · OT-2026-0035 · Cajamarca Norte · GPS autorizado · 07/04/2026</div>
+              </div>
+            </div>
+            <div class="cert-step">
+              <div class="step-num done"><i class="ti ti-check" style="font-size:11px" aria-hidden="true"></i></div>
+              <div>
+                <div class="step-body-title">Transporte verificado</div>
+                <div class="step-body-sub">TransportStarted · Custodia íntegra · Sin anomalías · GPS continuo registrado</div>
+              </div>
+            </div>
+            <div class="cert-step">
+              <div class="step-num done"><i class="ti ti-check" style="font-size:11px" aria-hidden="true"></i></div>
+              <div>
+                <div class="step-body-title">Procesamiento en refinería</div>
+                <div class="step-body-sub">BatchReceived · Refinería Andina · Sin discrepancias de peso · Herencia de trazabilidad confirmada</div>
+              </div>
+            </div>
+            <div class="cert-step">
+              <div class="step-num done"><i class="ti ti-check" style="font-size:11px" aria-hidden="true"></i></div>
+              <div>
+                <div class="step-body-title">Recepción en joyería</div>
+                <div class="step-body-sub">MaterialReceived · Joyería Dorada SAC · Stock Certificado · Sin mezcla con material externo</div>
+              </div>
+            </div>
+            <div class="cert-step" style="background:#e8f3ef">
+              <div class="step-num active"><i class="ti ti-certificate" style="font-size:11px" aria-hidden="true"></i></div>
+              <div>
+                <div class="step-body-title" style="color:var(--g)">Listo para certificar</div>
+                <div class="step-body-sub">Cadena completa e íntegra. Al certificar se disparará el evento <strong>CertificationGranted</strong>.</div>
+              </div>
+            </div>
+          </div>
+          <button class="btn-green" style="margin-top:12px;width:100%" onclick="grantCert()">
+            <i class="ti ti-certificate" aria-hidden="true"></i> Emitir certificado OpalTrace
+          </button>
+        </div>
+
+        <div id="cert-granted" style="display:none;background:#e8f3ef;border:1px solid #9FE1CB;border-radius:var(--rs);padding:14px 16px;margin-top:12px">
+          <div style="display:flex;align-items:center;gap:10px">
+            <i class="ti ti-circle-check" style="color:var(--g);font-size:22px" aria-hidden="true"></i>
+            <div>
+              <div style="font-size:13px;font-weight:500;color:#085041">Certificado emitido — CertificationGranted registrado</div>
+              <div style="font-size:11px;color:#0F6E56;margin-top:2px">Anillo Solitario 18k · Cert. N° CERT-OT-2026-0008 · QR de verificación generado</div>
+              <button class="btn-green" style="margin-top:8px;font-size:11px;padding:5px 12px" onclick="showView('descargar')"><i class="ti ti-download" aria-hidden="true"></i> Descargar PDF</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="cert-check-bad" style="display:none">
+          <div style="background:#fef0f0;border:1px solid #F09595;border-radius:var(--rs);padding:14px 16px">
+            <div style="display:flex;align-items:flex-start;gap:10px">
+              <i class="ti ti-alert-circle" style="color:#c53030;font-size:20px;flex-shrink:0" aria-hidden="true"></i>
+              <div>
+                <div style="font-size:13px;font-weight:500;color:#7a1f1f">Certificación bloqueada — trazabilidad incompleta</div>
+                <div style="font-size:11px;color:#A32D2D;margin-top:4px;line-height:1.6">El evento <strong>BatchReceived</strong> (recepción en refinería) no está registrado para este lote. La cadena de custodia tiene un tramo no verificado. No se puede emitir ningún certificado OpalTrace. Evento <strong>CertificationRejected</strong> registrado.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DESCARGAR PDF -->
+      <div class="view" id="view-descargar">
+        <div class="page-header">
+          <div>
+            <div class="page-title">Certificados digitales</div>
+            <div class="page-sub">US26 · Descarga e impresión de certificados OpalTrace en PDF</div>
+          </div>
+        </div>
+
+        <div class="pdf-preview">
+          <div class="pdf-icon">
+            <i class="ti ti-file-type-pdf" aria-hidden="true"></i>
+            <span>PDF</span>
+          </div>
+          <div style="flex:1">
+            <div style="font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:4px">Anillo Solitario 18k</div>
+            <div style="font-size:11px;color:var(--color-text-secondary);margin-bottom:8px">Cert. N° CERT-OT-2026-0008 · Emitido: 05/05/2026 · Joyería Dorada SAC</div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+              <div class="qr-mini"><i class="ti ti-qrcode" aria-hidden="true"></i></div>
+              <div style="font-size:11px;color:var(--color-text-secondary)">QR de verificación pública incluido · El consumidor final puede escanear y verificar sin cuenta</div>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button class="btn-green"><i class="ti ti-download" aria-hidden="true"></i> Descargar PDF</button>
+              <button class="btn-outline"><i class="ti ti-printer" aria-hidden="true"></i> Imprimir</button>
+              <button class="btn-outline"><i class="ti ti-share" aria-hidden="true"></i> Compartir</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <div class="table-toolbar">
+            <span style="font-size:13px;font-weight:500;color:var(--color-text-primary)">Todos los certificados emitidos</span>
+            <span class="badge badge-green" style="padding:4px 10px">7 certificados</span>
+          </div>
+          <table>
+            <thead><tr><th>N° Certificado</th><th>Producto</th><th>Lote origen</th><th>Fecha</th><th style="width:88px">Acciones</th></tr></thead>
+            <tbody>
+              <tr>
+                <td style="font-family:monospace;font-size:11px;color:var(--g)">CERT-OT-2026-0008</td>
+                <td>Anillo Solitario 18k</td>
+                <td style="font-family:monospace;font-size:11px;color:var(--g)">OT-2026-0035</td>
+                <td style="color:var(--color-text-secondary)">05/05/2026</td>
+                <td>
+                  <button class="action-btn" title="Descargar PDF"><i class="ti ti-download" aria-hidden="true"></i></button>
+                  <button class="action-btn" title="Imprimir"><i class="ti ti-printer" aria-hidden="true"></i></button>
+                  <button class="action-btn" title="Ver QR"><i class="ti ti-qrcode" aria-hidden="true"></i></button>
+                </td>
+              </tr>
+              <tr>
+                <td style="font-family:monospace;font-size:11px;color:var(--g)">CERT-OT-2026-0007</td>
+                <td>Collar Heritage</td>
+                <td style="font-family:monospace;font-size:11px;color:var(--g)">OT-2026-0031</td>
+                <td style="color:var(--color-text-secondary)">03/05/2026</td>
+                <td>
+                  <button class="action-btn" title="Descargar PDF"><i class="ti ti-download" aria-hidden="true"></i></button>
+                  <button class="action-btn" title="Imprimir"><i class="ti ti-printer" aria-hidden="true"></i></button>
+                  <button class="action-btn" title="Ver QR"><i class="ti ti-qrcode" aria-hidden="true"></i></button>
+                </td>
+              </tr>
+              <tr>
+                <td style="font-family:monospace;font-size:11px;color:var(--g)">CERT-OT-2026-0006</td>
+                <td>Pulsera Aurum</td>
+                <td style="font-family:monospace;font-size:11px;color:var(--g)">OT-2026-0028</td>
+                <td style="color:var(--color-text-secondary)">01/05/2026</td>
+                <td>
+                  <button class="action-btn" title="Descargar PDF"><i class="ti ti-download" aria-hidden="true"></i></button>
+                  <button class="action-btn" title="Imprimir"><i class="ti ti-printer" aria-hidden="true"></i></button>
+                  <button class="action-btn" title="Ver QR"><i class="ti ti-qrcode" aria-hidden="true"></i></button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div style="margin-top:10px;background:var(--color-background-secondary);border-radius:var(--rs);padding:10px 14px;font-size:11px;color:var(--color-text-secondary)">
+          <i class="ti ti-info-circle" style="vertical-align:-2px;margin-right:4px" aria-hidden="true"></i>
+          Cada PDF incluye el QR de verificación pública. El consumidor final puede escanear ese QR sin necesidad de tener una cuenta en OpalTrace para verificar la autenticidad de la joya.
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+function showView(id) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const v = document.getElementById('view-' + id);
+  if(v) v.classList.add('active');
+  const n = document.getElementById('nav-' + id);
+  if(n) n.classList.add('active');
+}
+
+function verifyQR(result) {
+  document.getElementById('rec-ok').style.display = result === 'ok' ? 'block' : 'none';
+  document.getElementById('rec-bad').style.display = result === 'bad' ? 'block' : 'none';
+  document.getElementById('rec-done').style.display = 'none';
+}
+function confirmRec() {
+  document.getElementById('rec-ok').style.display = 'none';
+  document.getElementById('rec-done').style.display = 'block';
+}
+function resetRec() {
+  ['rec-ok','rec-bad','rec-done'].forEach(id => document.getElementById(id).style.display = 'none');
+}
+function submitExterno() {
+  document.getElementById('externo-done').style.display = 'block';
+}
+function newOrder() {
+  document.getElementById('mix-blocked').style.display = 'none';
+  document.getElementById('new-order-form').style.display = 'block';
+}
+function checkOrderType() {
+  const val = document.getElementById('order-type').value;
+  document.getElementById('order-warn').style.display = val === 'mix' ? 'block' : 'none';
+  document.getElementById('order-ok').style.display = (val === 'cert' || val === 'ext') ? 'block' : 'none';
+}
+function loadCertProduct() {
+  const val = document.getElementById('cert-product').value;
+  document.getElementById('cert-check-ok').style.display = val === 'ok' ? 'block' : 'none';
+  document.getElementById('cert-check-bad').style.display = val === 'incomplete' ? 'block' : 'none';
+  document.getElementById('cert-granted').style.display = 'none';
+}
+function grantCert() {
+  document.getElementById('cert-granted').style.display = 'block';
+  document.getElementById('cert-check-ok').querySelector('button').style.display = 'none';
+}
+</script>

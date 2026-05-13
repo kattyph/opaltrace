@@ -1,0 +1,551 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif}
+:root{--g:#2D6A5A;--g2:#1e4d40;--o:#E8652A;--o2:#f07a45;--be:#F5E6C8;--r:12px;--rs:8px}
+.shell{background:var(--color-background-tertiary);border-radius:16px;overflow:hidden;border:0.5px solid var(--color-border-tertiary)}
+.topbar{background:var(--g);display:flex;align-items:center;justify-content:space-between;padding:10px 16px}
+.topbar-logo{display:flex;align-items:center;gap:8px}
+.gem{width:28px;height:28px;border-radius:50%;background:var(--be);display:flex;align-items:center;justify-content:center}
+.gem i{color:var(--g);font-size:13px}
+.logo-t{color:#fff;font-size:12px;font-weight:500;line-height:1.2}
+.logo-t span{font-size:10px;color:rgba(255,255,255,0.65);display:block}
+.user-chip{background:rgba(255,255,255,0.15);border-radius:20px;padding:3px 10px 3px 4px;display:flex;align-items:center;gap:6px}
+.user-av{width:22px;height:22px;border-radius:50%;background:var(--be);display:flex;align-items:center;justify-content:center}
+.user-av i{color:var(--g);font-size:11px}
+.user-chip span{color:#fff;font-size:11px}
+.layout{display:flex;min-height:560px}
+.sidebar{width:175px;background:var(--color-background-primary);border-right:0.5px solid var(--color-border-tertiary);flex-shrink:0;padding:12px 0}
+.nav-section{padding:0 12px;margin-bottom:4px;font-size:10px;color:var(--color-text-secondary);font-weight:500;letter-spacing:0.04em;margin-top:12px}
+.nav-item{display:flex;align-items:center;gap:8px;padding:8px 14px;cursor:pointer;font-size:12px;color:var(--color-text-secondary);border-left:3px solid transparent;transition:all 0.1s}
+.nav-item:hover{background:var(--color-background-secondary);color:var(--color-text-primary)}
+.nav-item.active{background:#e8f3ef;color:var(--g);border-left-color:var(--g);font-weight:500}
+.nav-item i{font-size:15px;flex-shrink:0}
+.nav-badge{margin-left:auto;background:#e8f3ef;color:#085041;border-radius:10px;padding:1px 7px;font-size:10px;font-weight:500}
+.main{flex:1;overflow:hidden}
+.view{display:none;padding:20px}
+.view.active{display:block}
+.page-title{font-size:16px;font-weight:500;color:var(--color-text-primary)}
+.page-sub{font-size:12px;color:var(--color-text-secondary);margin-top:2px;margin-bottom:20px}
+.btn-primary{background:var(--o);color:#fff;border:none;padding:8px 14px;border-radius:var(--rs);font-size:12px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn-primary:hover{background:var(--o2)}
+.btn-green{background:var(--g);color:#fff;border:none;padding:8px 14px;border-radius:var(--rs);font-size:12px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn-outline{background:transparent;color:var(--color-text-secondary);border:0.5px solid var(--color-border-secondary);padding:8px 14px;border-radius:var(--rs);font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn-outline:hover{background:var(--color-background-secondary)}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:500}
+.badge-green{background:#e8f3ef;color:#085041}
+.badge-red{background:#fef0f0;color:#7a1f1f}
+.badge-orange{background:#fef3ee;color:#7a3010}
+.badge-gray{background:var(--color-background-secondary);color:var(--color-text-secondary)}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--r);padding:16px;margin-bottom:14px}
+.card-title{font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.card-title i{font-size:15px;color:var(--g)}
+.finput{padding:8px 12px;border-radius:6px;border:0.5px solid var(--color-border-secondary);font-size:13px;color:var(--color-text-primary);background:var(--color-background-primary);width:100%}
+.finput:focus{outline:none;border-color:var(--g)}
+
+.scan-box{border:2px dashed var(--color-border-secondary);border-radius:var(--r);padding:28px;text-align:center;cursor:pointer;transition:border-color 0.15s;margin-bottom:14px}
+.scan-box:hover{border-color:var(--g)}
+.scan-box i{font-size:48px;color:var(--color-text-secondary);display:block;margin-bottom:8px}
+.scan-box-title{font-size:14px;font-weight:500;color:var(--color-text-primary);margin-bottom:4px}
+.scan-box-sub{font-size:12px;color:var(--color-text-secondary)}
+
+.auth-result{border-radius:var(--r);overflow:hidden;margin-bottom:14px}
+.auth-header{padding:16px;display:flex;align-items:center;gap:12px}
+.auth-header-ok{background:#e8f3ef}
+.auth-header-fail{background:#fef0f0}
+.auth-icon{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.auth-icon-ok{background:#fff;border:1.5px solid #9FE1CB}
+.auth-icon-ok i{color:var(--g);font-size:22px}
+.auth-icon-fail{background:#fff;border:1.5px solid #F09595}
+.auth-icon-fail i{color:#c53030;font-size:22px}
+.auth-title-ok{font-size:15px;font-weight:500;color:#085041}
+.auth-title-fail{font-size:15px;font-weight:500;color:#7a1f1f}
+.auth-sub{font-size:11px;margin-top:3px;line-height:1.5}
+.auth-sub-ok{color:#0F6E56}
+.auth-sub-fail{color:#A32D2D}
+.auth-body{padding:14px 16px;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-top:none;border-radius:0 0 var(--r) var(--r)}
+
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.info-cell{background:var(--color-background-secondary);border-radius:var(--rs);padding:10px}
+.info-cell-label{font-size:10px;color:var(--color-text-secondary);margin-bottom:3px}
+.info-cell-val{font-size:12px;font-weight:500;color:var(--color-text-primary)}
+.info-cell-mono{font-size:11px;font-family:monospace;color:var(--g)}
+
+.journey-timeline{position:relative;padding-left:28px}
+.journey-timeline::before{content:'';position:absolute;left:10px;top:8px;bottom:8px;width:2px;background:var(--color-border-tertiary)}
+.journey-stop{position:relative;margin-bottom:20px}
+.journey-stop:last-child{margin-bottom:0}
+.journey-dot{position:absolute;left:-24px;top:2px;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;z-index:1}
+.journey-dot-done{background:#e8f3ef;border:1.5px solid #9FE1CB}
+.journey-dot-done i{color:var(--g);font-size:10px}
+.journey-dot-active{background:var(--o);border:1.5px solid var(--o)}
+.journey-dot-active i{color:#fff;font-size:10px}
+.journey-dot-pending{background:var(--color-background-secondary);border:1.5px solid var(--color-border-secondary)}
+.journey-dot-pending i{color:var(--color-text-secondary);font-size:10px}
+.journey-label{font-size:12px;font-weight:500;color:var(--color-text-primary);margin-bottom:2px}
+.journey-meta{font-size:11px;color:var(--color-text-secondary);line-height:1.5}
+.journey-verify{font-size:10px;font-family:monospace;color:var(--g);margin-top:3px;background:#e8f3ef;padding:2px 7px;border-radius:4px;display:inline-block}
+.journey-gps{font-size:10px;color:var(--color-text-secondary);margin-top:2px}
+
+.map-placeholder{background:var(--color-background-secondary);border-radius:var(--r);height:160px;display:flex;flex-direction:column;align-items:center;justify-content:center;margin-bottom:14px;border:0.5px solid var(--color-border-tertiary);position:relative;overflow:hidden}
+.map-dot{position:absolute;width:10px;height:10px;border-radius:50%;border:2px solid #fff}
+.map-line{position:absolute;background:var(--g);height:2px;transform-origin:left center}
+.map-label{position:absolute;font-size:9px;font-weight:500;color:var(--g);background:#e8f3ef;padding:2px 5px;border-radius:3px}
+
+.hist-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.hist-row:last-child{border-bottom:none}
+.hist-icon{width:32px;height:32px;border-radius:var(--rs);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.hist-icon-ok{background:#e8f3ef}
+.hist-icon-ok i{color:var(--g);font-size:15px}
+.hist-icon-fail{background:#fef0f0}
+.hist-icon-fail i{color:#c53030;font-size:15px}
+.hist-name{font-size:12px;font-weight:500;color:var(--color-text-primary)}
+.hist-meta{font-size:11px;color:var(--color-text-secondary);margin-top:1px}
+
+.cert-card-full{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--r);overflow:hidden;margin-bottom:12px}
+.cert-card-top{background:var(--g);padding:14px 16px;display:flex;align-items:center;gap:12px}
+.cert-card-body{padding:14px 16px}
+.cert-qr{width:52px;height:52px;border-radius:8px;background:#e8f3ef;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.cert-qr i{color:var(--g);font-size:26px}
+.cert-top-title{color:#fff;font-size:13px;font-weight:500}
+.cert-top-sub{color:rgba(255,255,255,0.75);font-size:11px;margin-top:2px}
+.immutable-badge{display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);border-radius:20px;padding:3px 10px;font-size:10px;color:#fff;margin-top:6px}
+
+.stats-mini{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+.stat-m{background:var(--color-background-secondary);border-radius:var(--rs);padding:12px;text-align:center}
+.stat-m-val{font-size:20px;font-weight:500;color:var(--color-text-primary)}
+.stat-m-label{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+</style>
+
+<h2 class="sr-only">Portal del consumidor final en OpalTrace — verificación de autenticidad por QR, recorrido geográfico del mineral y mis joyas verificadas</h2>
+
+<div class="shell">
+  <div class="topbar">
+    <div class="topbar-logo">
+      <div class="gem"><i class="ti ti-diamond" aria-hidden="true"></i></div>
+      <div class="logo-t">OpalTrace <span>BY MINEX · Portal Consumidor</span></div>
+    </div>
+    <div class="user-chip">
+      <div class="user-av"><i class="ti ti-user" aria-hidden="true"></i></div>
+      <span>Plan Silver</span>
+    </div>
+  </div>
+
+  <div class="layout">
+    <nav class="sidebar" aria-label="Navegación principal">
+      <div class="nav-section">Verificar</div>
+      <div class="nav-item active" onclick="showView('verificar')" id="nav-verificar">
+        <i class="ti ti-qrcode" aria-hidden="true"></i> Escanear QR
+      </div>
+      <div class="nav-item" onclick="showView('journey')" id="nav-journey">
+        <i class="ti ti-map-2" aria-hidden="true"></i> Recorrido mineral
+      </div>
+      <div class="nav-section">Mi historial</div>
+      <div class="nav-item" onclick="showView('misjoyas')" id="nav-misjoyas">
+        <i class="ti ti-diamond" aria-hidden="true"></i> Mis joyas
+        <span class="nav-badge">4</span>
+      </div>
+      <div class="nav-item" onclick="showView('historial')" id="nav-historial">
+        <i class="ti ti-history" aria-hidden="true"></i> Verificaciones
+      </div>
+      <div class="nav-section">Cuenta</div>
+      <div class="nav-item" onclick="showView('plan')" id="nav-plan">
+        <i class="ti ti-star" aria-hidden="true"></i> Mi plan Silver
+      </div>
+    </nav>
+
+    <div class="main">
+
+      <!-- VERIFICAR QR -->
+      <div class="view active" id="view-verificar">
+        <div class="page-title">Verificar autenticidad</div>
+        <div class="page-sub">US27 · Sin registro previo. Escanea o ingresa el código de tu joya.</div>
+
+        <div class="scan-box" onclick="triggerScan()">
+          <i class="ti ti-qrcode" aria-hidden="true"></i>
+          <div class="scan-box-title">Escanear código QR</div>
+          <div class="scan-box-sub">Toca para activar la cámara y apuntarla al QR de tu joya</div>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+          <div style="flex:1;height:0.5px;background:var(--color-border-tertiary)"></div>
+          <span style="font-size:11px;color:var(--color-text-secondary)">o ingresa el código manualmente</span>
+          <div style="flex:1;height:0.5px;background:var(--color-border-tertiary)"></div>
+        </div>
+
+        <div style="display:flex;gap:8px;margin-bottom:20px">
+          <input class="finput" type="text" id="code-input" placeholder="Ej: CERT-OT-2026-0008" style="flex:1">
+          <button class="btn-green" onclick="verify('ok')"><i class="ti ti-search" aria-hidden="true"></i> Verificar</button>
+          <button class="btn-outline" onclick="verify('fail')">Simular inválido</button>
+        </div>
+
+        <!-- RESULTADO VÁLIDO -->
+        <div id="result-ok" style="display:none">
+          <div class="auth-result">
+            <div class="auth-header auth-header-ok">
+              <div class="auth-icon auth-icon-ok"><i class="ti ti-shield-check" aria-hidden="true"></i></div>
+              <div>
+                <div class="auth-title-ok"><i class="ti ti-circle-check" style="font-size:14px;vertical-align:-2px" aria-hidden="true"></i> Autenticidad confirmada</div>
+                <div class="auth-sub auth-sub-ok">Esta joya proviene de una cadena de suministro ética auditada por OpalTrace. Evento AuthenticityVerified registrado.</div>
+              </div>
+            </div>
+            <div class="auth-body">
+              <div class="info-grid">
+                <div class="info-cell">
+                  <div class="info-cell-label">Producto</div>
+                  <div class="info-cell-val">Anillo Solitario 18k</div>
+                </div>
+                <div class="info-cell">
+                  <div class="info-cell-label">Joyería emisora</div>
+                  <div class="info-cell-val">Joyería Dorada SAC · Lima</div>
+                </div>
+                <div class="info-cell">
+                  <div class="info-cell-label">Certificado N°</div>
+                  <div class="info-cell-mono">CERT-OT-2026-0008</div>
+                </div>
+                <div class="info-cell">
+                  <div class="info-cell-label">Lote de origen</div>
+                  <div class="info-cell-mono">OT-2026-0035</div>
+                </div>
+                <div class="info-cell">
+                  <div class="info-cell-label">Material</div>
+                  <div class="info-cell-val">Oro 18k · 155 g</div>
+                </div>
+                <div class="info-cell">
+                  <div class="info-cell-label">Estado de certificación</div>
+                  <div style="margin-top:3px"><span class="badge badge-green"><i class="ti ti-shield-check" style="font-size:10px" aria-hidden="true"></i> Certificado OpalTrace</span></div>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px">
+                <button class="btn-green" style="flex:1" onclick="showView('journey')">
+                  <i class="ti ti-map-2" aria-hidden="true"></i> Ver recorrido del mineral
+                </button>
+                <button class="btn-outline" onclick="saveJoya()">
+                  <i class="ti ti-bookmark" aria-hidden="true"></i> Guardar en mis joyas
+                </button>
+              </div>
+              <div id="saved-msg" style="display:none;margin-top:10px;font-size:11px;color:var(--g);display:none">
+                <i class="ti ti-circle-check" style="vertical-align:-2px" aria-hidden="true"></i> Guardada en Mis joyas
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RESULTADO INVÁLIDO -->
+        <div id="result-fail" style="display:none">
+          <div class="auth-result">
+            <div class="auth-header auth-header-fail">
+              <div class="auth-icon auth-icon-fail"><i class="ti ti-shield-x" aria-hidden="true"></i></div>
+              <div>
+                <div class="auth-title-fail">Autenticidad no verificada</div>
+                <div class="auth-sub auth-sub-fail">El código ingresado no existe en el sistema, ha sido alterado o el lote tiene anomalías activas. No se pudo confirmar el origen ético de esta joya.</div>
+              </div>
+            </div>
+            <div class="auth-body">
+              <div style="font-size:12px;color:var(--color-text-secondary);line-height:1.7;margin-bottom:14px">
+                <strong style="color:var(--color-text-primary)">¿Qué puede significar esto?</strong><br>
+                El producto puede no tener certificación OpalTrace, el código puede haber sido manipulado, o puede existir una anomalía activa en el lote. Te recomendamos contactar directamente a la joyería donde adquiriste el producto.
+              </div>
+              <div style="display:flex;gap:8px">
+                <button class="btn-outline" onclick="resetVerify()"><i class="ti ti-refresh" aria-hidden="true"></i> Intentar con otro código</button>
+                <button class="btn-outline"><i class="ti ti-mail" aria-hidden="true"></i> Contactar soporte</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RECORRIDO GEOGRÁFICO -->
+      <div class="view" id="view-journey">
+        <div class="page-title">Recorrido del mineral</div>
+        <div class="page-sub">US28 · Trayecto completo e inmutable del mineral de tu joya desde la mina</div>
+
+        <div class="info-grid" style="margin-bottom:14px">
+          <div class="info-cell">
+            <div class="info-cell-label">Joya</div>
+            <div class="info-cell-val">Anillo Solitario 18k</div>
+          </div>
+          <div class="info-cell">
+            <div class="info-cell-label">Lote de origen</div>
+            <div class="info-cell-mono">OT-2026-0035</div>
+          </div>
+        </div>
+
+        <div class="map-placeholder">
+          <div class="map-dot" style="background:var(--g);top:72px;left:80px"></div>
+          <div class="map-dot" style="background:var(--o);top:85px;left:155px"></div>
+          <div class="map-dot" style="background:var(--g);top:60px;left:240px"></div>
+          <div class="map-dot" style="background:var(--g);top:100px;left:330px"></div>
+          <div class="map-dot" style="background:var(--g);top:95px;left:415px"></div>
+          <div style="position:absolute;left:84px;top:73px;width:75px;height:2px;background:var(--g);transform:rotate(5deg)"></div>
+          <div style="position:absolute;left:159px;top:72px;width:83px;height:2px;background:var(--g);transform:rotate(-7deg)"></div>
+          <div style="position:absolute;left:244px;top:72px;width:88px;height:2px;background:var(--g);transform:rotate(15deg)"></div>
+          <div style="position:absolute;left:334px;top:89px;width:83px;height:2px;background:var(--g);transform:rotate(-3deg)"></div>
+          <div class="map-label" style="top:55px;left:52px">Mina</div>
+          <div class="map-label" style="top:100px;left:128px">Custodia</div>
+          <div class="map-label" style="top:42px;left:213px">Refinería</div>
+          <div class="map-label" style="top:116px;left:303px">Joyería</div>
+          <div class="map-label" style="top:78px;left:389px">Tú</div>
+          <div style="position:absolute;bottom:10px;right:12px;font-size:10px;color:var(--color-text-secondary);display:flex;align-items:center;gap:10px">
+            <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--g);vertical-align:middle;margin-right:3px"></span>Verificado</span>
+            <span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--o);vertical-align:middle;margin-right:3px"></span>Custodia</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><i class="ti ti-route" aria-hidden="true"></i> Historial de etapas verificadas</div>
+          <div class="journey-timeline">
+
+            <div class="journey-stop">
+              <div class="journey-dot journey-dot-done"><i class="ti ti-check" aria-hidden="true"></i></div>
+              <div class="journey-label">Extracción en origen — Cajamarca Norte</div>
+              <div class="journey-meta">Minera Andina SAC · Zona A autorizada · GPS verificado · Permiso ambiental validado</div>
+              <div class="journey-gps"><i class="ti ti-map-pin" style="font-size:10px;vertical-align:-1px" aria-hidden="true"></i> -7.1620° S, -78.5127° W · 07/04/2026 04:10 AM</div>
+              <div class="journey-verify">SHA-256: a3f9c2d1... · Inmutable</div>
+            </div>
+
+            <div class="journey-stop">
+              <div class="journey-dot journey-dot-done"><i class="ti ti-check" aria-hidden="true"></i></div>
+              <div class="journey-label">Transferencia de custodia — Transporte</div>
+              <div class="journey-meta">Transportista: Luis Mendoza · GPS continuo registrado · Sin desvíos · Cadena íntegra</div>
+              <div class="journey-gps"><i class="ti ti-map-pin" style="font-size:10px;vertical-align:-1px" aria-hidden="true"></i> Ruta Cajamarca → Lima · 07/04/2026 06:15 AM – 02:30 PM</div>
+              <div class="journey-verify">SHA-256: b7e1a4f8... · Inmutable</div>
+            </div>
+
+            <div class="journey-stop">
+              <div class="journey-dot journey-dot-done"><i class="ti ti-check" aria-hidden="true"></i></div>
+              <div class="journey-label">Procesamiento en refinería</div>
+              <div class="journey-meta">Refinería Andina Procesadora SAC · Sin discrepancias de peso · Herencia de trazabilidad confirmada</div>
+              <div class="journey-gps"><i class="ti ti-map-pin" style="font-size:10px;vertical-align:-1px" aria-hidden="true"></i> Lima, Perú · 08/04/2026</div>
+              <div class="journey-verify">SHA-256: c2d8b5e3... · Inmutable</div>
+            </div>
+
+            <div class="journey-stop">
+              <div class="journey-dot journey-dot-done"><i class="ti ti-check" aria-hidden="true"></i></div>
+              <div class="journey-label">Recepción en joyería</div>
+              <div class="journey-meta">Joyería Dorada SAC · Stock Certificado · Sin mezcla con material externo detectada</div>
+              <div class="journey-gps"><i class="ti ti-map-pin" style="font-size:10px;vertical-align:-1px" aria-hidden="true"></i> Miraflores, Lima · 22/04/2026</div>
+              <div class="journey-verify">SHA-256: d5f1c9a7... · Inmutable</div>
+            </div>
+
+            <div class="journey-stop">
+              <div class="journey-dot journey-dot-done"><i class="ti ti-check" aria-hidden="true"></i></div>
+              <div class="journey-label">Certificación OpalTrace emitida</div>
+              <div class="journey-meta">Cadena íntegra en todos los tramos · CertificationGranted · CERT-OT-2026-0008</div>
+              <div class="journey-gps"><i class="ti ti-calendar" style="font-size:10px;vertical-align:-1px" aria-hidden="true"></i> 05/05/2026</div>
+              <div class="journey-verify">SHA-256: e9a3d2c6... · Inmutable</div>
+            </div>
+
+            <div class="journey-stop">
+              <div class="journey-dot journey-dot-active"><i class="ti ti-user" aria-hidden="true"></i></div>
+              <div class="journey-label" style="color:var(--o)">Tú — verificación del consumidor</div>
+              <div class="journey-meta">AuthenticityVerified · Hoy, 07/05/2026 · Sin autenticación requerida</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="background:var(--color-background-secondary);border-radius:var(--rs);padding:10px 14px;font-size:11px;color:var(--color-text-secondary);line-height:1.6">
+          <i class="ti ti-lock" style="vertical-align:-2px;margin-right:4px" aria-hidden="true"></i>
+          Cada evento incluye un hash SHA-256 que confirma que ningún punto del recorrido ha sido modificado desde su registro. La inmutabilidad es verificable por cualquier actor.
+        </div>
+      </div>
+
+      <!-- MIS JOYAS -->
+      <div class="view" id="view-misjoyas">
+        <div class="page-title">Mis joyas</div>
+        <div class="page-sub">Joyas verificadas y guardadas en tu cuenta</div>
+
+        <div class="stats-mini">
+          <div class="stat-m">
+            <div class="stat-m-val" style="color:var(--g)">4</div>
+            <div class="stat-m-label">Joyas guardadas</div>
+          </div>
+          <div class="stat-m">
+            <div class="stat-m-val">4</div>
+            <div class="stat-m-label">Autenticadas</div>
+          </div>
+          <div class="stat-m">
+            <div class="stat-m-val" style="color:var(--color-text-secondary)">0</div>
+            <div class="stat-m-label">Sin verificar</div>
+          </div>
+        </div>
+
+        <div class="cert-card-full">
+          <div class="cert-card-top">
+            <div class="cert-qr"><i class="ti ti-qrcode" aria-hidden="true"></i></div>
+            <div>
+              <div class="cert-top-title">Anillo Solitario 18k</div>
+              <div class="cert-top-sub">Joyería Dorada SAC · Lima · Verificado hoy</div>
+              <div class="immutable-badge"><i class="ti ti-shield-check" style="font-size:10px" aria-hidden="true"></i> Autenticidad confirmada</div>
+            </div>
+          </div>
+          <div class="cert-card-body">
+            <div class="info-grid" style="margin-bottom:10px">
+              <div class="info-cell"><div class="info-cell-label">Certificado</div><div class="info-cell-mono">CERT-OT-2026-0008</div></div>
+              <div class="info-cell"><div class="info-cell-label">Origen</div><div class="info-cell-val">Cajamarca Norte, Perú</div></div>
+              <div class="info-cell"><div class="info-cell-label">Material</div><div class="info-cell-val">Oro 18k · 155 g</div></div>
+              <div class="info-cell"><div class="info-cell-label">Verificado</div><div class="info-cell-val">07/05/2026</div></div>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button class="btn-green" style="font-size:11px;padding:6px 12px" onclick="showView('journey')"><i class="ti ti-map-2" aria-hidden="true"></i> Ver recorrido</button>
+              <button class="btn-outline" style="font-size:11px;padding:6px 12px"><i class="ti ti-download" aria-hidden="true"></i> Descargar cert.</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="cert-card-full">
+          <div class="cert-card-top">
+            <div class="cert-qr"><i class="ti ti-qrcode" aria-hidden="true"></i></div>
+            <div>
+              <div class="cert-top-title">Collar Heritage Plata</div>
+              <div class="cert-top-sub">Joyería Dorada SAC · Lima · Verificado 03/05/2026</div>
+              <div class="immutable-badge"><i class="ti ti-shield-check" style="font-size:10px" aria-hidden="true"></i> Autenticidad confirmada</div>
+            </div>
+          </div>
+          <div class="cert-card-body">
+            <div class="info-grid" style="margin-bottom:10px">
+              <div class="info-cell"><div class="info-cell-label">Certificado</div><div class="info-cell-mono">CERT-OT-2026-0007</div></div>
+              <div class="info-cell"><div class="info-cell-label">Origen</div><div class="info-cell-val">La Libertad, Perú</div></div>
+              <div class="info-cell"><div class="info-cell-label">Material</div><div class="info-cell-val">Plata 925 · 280 g</div></div>
+              <div class="info-cell"><div class="info-cell-label">Verificado</div><div class="info-cell-val">03/05/2026</div></div>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button class="btn-green" style="font-size:11px;padding:6px 12px"><i class="ti ti-map-2" aria-hidden="true"></i> Ver recorrido</button>
+              <button class="btn-outline" style="font-size:11px;padding:6px 12px"><i class="ti ti-download" aria-hidden="true"></i> Descargar cert.</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HISTORIAL DE VERIFICACIONES -->
+      <div class="view" id="view-historial">
+        <div class="page-title">Mis verificaciones</div>
+        <div class="page-sub">Historial de todos los códigos que has consultado</div>
+
+        <div class="card">
+          <div class="card-title"><i class="ti ti-history" aria-hidden="true"></i> Verificaciones recientes</div>
+
+          <div class="hist-row">
+            <div style="display:flex;align-items:center;gap:10px;flex:1">
+              <div class="hist-icon hist-icon-ok"><i class="ti ti-shield-check" aria-hidden="true"></i></div>
+              <div>
+                <div class="hist-name">Anillo Solitario 18k</div>
+                <div class="hist-meta">CERT-OT-2026-0008 · Joyería Dorada SAC · Hoy, 07/05/2026</div>
+              </div>
+            </div>
+            <span class="badge badge-green">Auténtica</span>
+          </div>
+
+          <div class="hist-row">
+            <div style="display:flex;align-items:center;gap:10px;flex:1">
+              <div class="hist-icon hist-icon-ok"><i class="ti ti-shield-check" aria-hidden="true"></i></div>
+              <div>
+                <div class="hist-name">Collar Heritage Plata</div>
+                <div class="hist-meta">CERT-OT-2026-0007 · Joyería Dorada SAC · 03/05/2026</div>
+              </div>
+            </div>
+            <span class="badge badge-green">Auténtica</span>
+          </div>
+
+          <div class="hist-row">
+            <div style="display:flex;align-items:center;gap:10px;flex:1">
+              <div class="hist-icon hist-icon-fail"><i class="ti ti-shield-x" aria-hidden="true"></i></div>
+              <div>
+                <div class="hist-name">Código desconocido</div>
+                <div class="hist-meta">CERT-XX-9999-FAKE · No encontrado en el sistema · 28/04/2026</div>
+              </div>
+            </div>
+            <span class="badge badge-red">No verificada</span>
+          </div>
+
+          <div class="hist-row">
+            <div style="display:flex;align-items:center;gap:10px;flex:1">
+              <div class="hist-icon hist-icon-ok"><i class="ti ti-shield-check" aria-hidden="true"></i></div>
+              <div>
+                <div class="hist-name">Pulsera Aurum</div>
+                <div class="hist-meta">CERT-OT-2026-0006 · Joyería Dorada SAC · 01/05/2026</div>
+              </div>
+            </div>
+            <span class="badge badge-green">Auténtica</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- MI PLAN -->
+      <div class="view" id="view-plan">
+        <div class="page-title">Mi plan Silver</div>
+        <div class="page-sub">Plan activo · $15/mes · Ideal para consumidores finales</div>
+
+        <div class="card" style="border:2px solid var(--o)">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+            <div>
+              <div style="font-size:18px;font-weight:500;color:var(--color-text-primary)">Silver</div>
+              <div style="font-size:24px;font-weight:500;color:var(--o)">$15 <span style="font-size:13px;font-weight:400;color:var(--color-text-secondary)">/mes</span></div>
+            </div>
+            <span class="badge badge-green" style="padding:5px 12px;font-size:11px"><i class="ti ti-circle-check" style="font-size:11px" aria-hidden="true"></i> Plan activo</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px">
+            <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--color-text-primary)">
+              <i class="ti ti-check" style="color:var(--g);font-size:14px" aria-hidden="true"></i> Verificación por código QR o manual
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--color-text-primary)">
+              <i class="ti ti-check" style="color:var(--g);font-size:14px" aria-hidden="true"></i> Ver trazabilidad completa del mineral
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--color-text-primary)">
+              <i class="ti ti-check" style="color:var(--g);font-size:14px" aria-hidden="true"></i> Descargar certificado digital de autenticidad
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--color-text-primary)">
+              <i class="ti ti-check" style="color:var(--g);font-size:14px" aria-hidden="true"></i> Guardar joyas verificadas en tu perfil
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--color-text-primary)">
+              <i class="ti ti-check" style="color:var(--g);font-size:14px" aria-hidden="true"></i> Historial completo de verificaciones
+            </div>
+          </div>
+          <div style="border-top:0.5px solid var(--color-border-tertiary);padding-top:14px;display:flex;align-items:center;justify-content:space-between">
+            <div style="font-size:11px;color:var(--color-text-secondary)">Próxima renovación: 07/06/2026</div>
+            <button class="btn-outline" style="font-size:11px"><i class="ti ti-diamond" aria-hidden="true"></i> Ver plan Gold</button>
+          </div>
+        </div>
+
+        <div style="background:var(--be);border-radius:var(--rs);padding:12px 14px;font-size:12px;color:#5a3e1b;line-height:1.6">
+          <i class="ti ti-info-circle" style="vertical-align:-2px;margin-right:4px" aria-hidden="true"></i>
+          ¿Eres joyero o tienes una empresa minera? Actualiza al plan <strong>Gold</strong> o <strong>Platinum</strong> para acceder a emisión de certificados, panel de inventario y trazabilidad IoT.
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+function showView(id) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const v = document.getElementById('view-' + id);
+  if(v) v.classList.add('active');
+  const n = document.getElementById('nav-' + id);
+  if(n) n.classList.add('active');
+}
+
+function triggerScan() {
+  verify('ok');
+}
+
+function verify(result) {
+  document.getElementById('result-ok').style.display = result === 'ok' ? 'block' : 'none';
+  document.getElementById('result-fail').style.display = result === 'fail' ? 'block' : 'none';
+  document.getElementById('saved-msg').style.display = 'none';
+}
+
+function resetVerify() {
+  document.getElementById('result-ok').style.display = 'none';
+  document.getElementById('result-fail').style.display = 'none';
+  document.getElementById('code-input').value = '';
+}
+
+function saveJoya() {
+  const msg = document.getElementById('saved-msg');
+  msg.style.display = 'flex';
+  msg.style.alignItems = 'center';
+  msg.style.gap = '5px';
+}
+</script>

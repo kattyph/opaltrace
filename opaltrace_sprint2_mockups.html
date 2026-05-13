@@ -1,0 +1,809 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);background:var(--color-background-tertiary);color:var(--color-text-primary);font-size:14px}
+.app{display:flex;flex-direction:column;height:100vh;min-height:600px}
+.role-bar{display:flex;gap:6px;padding:10px 16px;background:var(--color-background-secondary);border-bottom:0.5px solid var(--color-border-tertiary);align-items:center;flex-wrap:wrap}
+.role-btn{padding:5px 14px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:transparent;color:var(--color-text-secondary);cursor:pointer;font-size:12px;font-weight:500;transition:all .15s}
+.role-btn.active{background:var(--color-background-primary);color:var(--color-text-primary);border-color:var(--color-border-primary)}
+.role-label{font-size:11px;color:var(--color-text-tertiary);margin-right:4px}
+.shell{display:flex;flex:1;overflow:hidden}
+.sidebar{width:190px;min-width:190px;background:var(--color-background-primary);border-right:0.5px solid var(--color-border-tertiary);display:flex;flex-direction:column;overflow-y:auto}
+.nav-logo{padding:14px 14px 10px;font-size:15px;font-weight:500;border-bottom:0.5px solid var(--color-border-tertiary)}
+.nav-plan{margin:8px 10px;padding:6px 10px;border-radius:var(--border-radius-md);font-size:11px;font-weight:500;text-align:center}
+.plan-silver{background:#E6F1FB;color:#0C447C}
+.plan-gold{background:#FAEEDA;color:#633806}
+.plan-platinum{background:#EEEDFE;color:#3C3489}
+.nav-section{padding:8px 14px 4px;font-size:10px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.5px}
+.nav-item{display:flex;align-items:center;gap:8px;padding:7px 14px;cursor:pointer;font-size:13px;color:var(--color-text-secondary);border-radius:0;transition:background .1s}
+.nav-item:hover{background:var(--color-background-secondary)}
+.nav-item.active{background:var(--color-background-secondary);color:var(--color-text-primary);font-weight:500}
+.nav-item i{font-size:16px}
+.nav-item .badge-lock{font-size:10px;margin-left:auto;background:var(--color-background-warning);color:var(--color-text-warning);padding:1px 5px;border-radius:4px}
+.nav-footer{margin-top:auto;padding:10px;border-top:0.5px solid var(--color-border-tertiary)}
+.nav-user{display:flex;align-items:center;gap:8px;padding:6px 4px;cursor:pointer}
+.avatar{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;flex-shrink:0}
+.av-blue{background:#B5D4F4;color:#0C447C}
+.av-amber{background:#FAC775;color:#633806}
+.av-teal{background:#9FE1CB;color:#085041}
+.av-purple{background:#CECBF6;color:#3C3489}
+.user-info{flex:1;min-width:0}
+.user-name{font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-role{font-size:10px;color:var(--color-text-tertiary)}
+.content{flex:1;overflow-y:auto;padding:20px}
+.page{display:none}
+.page.active{display:block}
+.page-title{font-size:18px;font-weight:500;margin-bottom:4px}
+.page-sub{font-size:13px;color:var(--color-text-secondary);margin-bottom:20px}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:20px}
+.metric-card{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px;text-align:center}
+.metric-val{font-size:22px;font-weight:500;margin-bottom:2px}
+.metric-lbl{font-size:11px;color:var(--color-text-secondary)}
+.metric-card.info .metric-val{color:var(--color-text-info)}
+.metric-card.warn .metric-val{color:var(--color-text-warning)}
+.metric-card.danger .metric-val{color:var(--color-text-danger)}
+.metric-card.success .metric-val{color:var(--color-text-success)}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:14px 16px;margin-bottom:14px}
+.card-title{font-size:14px;font-weight:500;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.form-group{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.form-label{font-size:12px;color:var(--color-text-secondary)}
+input[type=text],input[type=email],input[type=password],select,textarea{width:100%;padding:7px 10px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);font-size:13px;font-family:inherit}
+textarea{resize:vertical;min-height:60px}
+.btn{padding:7px 14px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary);cursor:pointer;font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:5px;transition:background .1s}
+.btn:hover{background:var(--color-background-secondary)}
+.btn-primary{background:#1B3A6B;color:#fff;border-color:#1B3A6B}
+.btn-primary:hover{background:#2E75B6;border-color:#2E75B6}
+.btn-danger{background:var(--color-background-danger);color:var(--color-text-danger);border-color:var(--color-border-danger)}
+.btn-success{background:var(--color-background-success);color:var(--color-text-success);border-color:var(--color-border-success)}
+.btn-sm{padding:4px 10px;font-size:12px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{padding:8px 10px;text-align:left;font-weight:500;background:var(--color-background-secondary);border-bottom:0.5px solid var(--color-border-tertiary);color:var(--color-text-secondary)}
+td{padding:8px 10px;border-bottom:0.5px solid var(--color-border-tertiary);color:var(--color-text-primary)}
+tr:last-child td{border-bottom:none}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:500}
+.badge-green{background:#EAF3DE;color:#27500A}
+.badge-amber{background:#FAEEDA;color:#633806}
+.badge-red{background:#FCEBEB;color:#791F1F}
+.badge-blue{background:#E6F1FB;color:#0C447C}
+.badge-gray{background:#F1EFE8;color:#444441}
+.badge-purple{background:#EEEDFE;color:#3C3489}
+.upgrade-wall{background:var(--color-background-secondary);border:0.5px solid var(--color-border-warning);border-radius:var(--border-radius-lg);padding:24px;text-align:center;margin-bottom:14px}
+.upgrade-icon{font-size:32px;color:var(--color-text-warning);margin-bottom:8px}
+.upgrade-title{font-size:15px;font-weight:500;margin-bottom:6px}
+.upgrade-sub{font-size:13px;color:var(--color-text-secondary);margin-bottom:14px}
+.plan-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.plan-card{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:12px;text-align:center;background:var(--color-background-primary)}
+.plan-card.current{border:2px solid var(--color-border-info)}
+.plan-name{font-size:13px;font-weight:500;margin-bottom:4px}
+.plan-price{font-size:18px;font-weight:500;margin-bottom:8px}
+.plan-feature{font-size:11px;color:var(--color-text-secondary);margin-bottom:3px;text-align:left;display:flex;align-items:center;gap:4px}
+.offline-banner{background:#FAEEDA;border:0.5px solid #FAC775;border-radius:var(--border-radius-md);padding:8px 12px;display:flex;align-items:center;gap:8px;margin-bottom:14px;font-size:12px;color:#633806}
+.qr-box{width:80px;height:80px;border:1px solid var(--color-border-secondary);border-radius:var(--border-radius-md);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--color-text-tertiary);background:var(--color-background-secondary)}
+.status-flow{display:flex;align-items:center;gap:0;margin-bottom:16px;flex-wrap:wrap}
+.status-step{padding:5px 12px;font-size:11px;font-weight:500;flex:1;text-align:center;min-width:70px}
+.status-step.done{background:#EAF3DE;color:#27500A}
+.status-step.active{background:#B5D4F4;color:#0C447C}
+.status-step.pending{background:var(--color-background-secondary);color:var(--color-text-tertiary)}
+.status-step:first-child{border-radius:var(--border-radius-md) 0 0 var(--border-radius-md)}
+.status-step:last-child{border-radius:0 var(--border-radius-md) var(--border-radius-md) 0}
+.map-placeholder{background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);height:140px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;color:var(--color-text-tertiary);font-size:12px;margin-bottom:10px}
+.verify-result{border-radius:var(--border-radius-lg);padding:20px;text-align:center;margin-bottom:16px}
+.verify-ok{background:#EAF3DE;border:0.5px solid #C0DD97}
+.verify-fail{background:#FCEBEB;border:0.5px solid #F7C1C1}
+.verify-icon{font-size:36px;margin-bottom:8px}
+.verify-title{font-size:16px;font-weight:500;margin-bottom:4px}
+.verify-sub{font-size:12px;color:var(--color-text-secondary)}
+.timeline{display:flex;flex-direction:column;gap:0}
+.timeline-item{display:flex;gap:12px;padding-bottom:14px;position:relative}
+.timeline-item:not(:last-child)::after{content:'';position:absolute;left:15px;top:28px;bottom:0;width:1px;background:var(--color-border-tertiary)}
+.tl-dot{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;z-index:1}
+.tl-dot.blue{background:#B5D4F4;color:#0C447C}
+.tl-dot.green{background:#C0DD97;color:#27500A}
+.tl-dot.amber{background:#FAC775;color:#633806}
+.tl-dot.purple{background:#CECBF6;color:#3C3489}
+.tl-body{flex:1;padding-top:4px}
+.tl-title{font-size:12px;font-weight:500}
+.tl-meta{font-size:11px;color:var(--color-text-tertiary);margin-top:1px}
+.stepper{display:flex;gap:0;margin-bottom:20px}
+.step{flex:1;text-align:center;padding:8px 4px;border-bottom:2px solid var(--color-border-tertiary);font-size:11px;color:var(--color-text-tertiary)}
+.step.active{border-bottom-color:#1B3A6B;color:#1B3A6B;font-weight:500}
+.step.done{border-bottom-color:#639922;color:#639922}
+.progress-bar{height:6px;background:var(--color-background-secondary);border-radius:3px;overflow:hidden;margin:6px 0}
+.progress-fill{height:100%;border-radius:3px;background:#1B3A6B}
+.chart-bars{display:flex;align-items:flex-end;gap:6px;height:80px;margin-bottom:6px}
+.bar{flex:1;border-radius:3px 3px 0 0;min-width:8px}
+.chart-labels{display:flex;gap:6px}
+.chart-lbl{flex:1;font-size:9px;text-align:center;color:var(--color-text-tertiary)}
+.section-split{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.green-stock{border-left:3px solid #639922}
+.gray-stock{border-left:3px solid #888780}
+</style>
+
+<h2 class="sr-only">OpalTrace Sprint 2 — Mockups interactivos por rol</h2>
+
+<div class="app">
+<div class="role-bar">
+  <span class="role-label">Vista de rol:</span>
+  <button class="role-btn active" onclick="setRole('mining')"><i class="ti ti-pickaxe" aria-hidden="true"></i> Supervisor Minero</button>
+  <button class="role-btn" onclick="setRole('jewelry')"><i class="ti ti-diamond" aria-hidden="true"></i> Admin Joyería</button>
+  <button class="role-btn" onclick="setRole('consumer')"><i class="ti ti-user" aria-hidden="true"></i> Consumidor Final</button>
+  <span style="margin-left:auto;font-size:11px;color:var(--color-text-tertiary)" id="plan-indicator"></span>
+</div>
+
+<div class="shell">
+<nav class="sidebar" id="sidebar">
+  <div class="nav-logo" id="nav-logo">OpalTrace</div>
+  <div id="nav-plan-badge"></div>
+  <div id="nav-items"></div>
+  <div class="nav-footer">
+    <div class="nav-user">
+      <div class="avatar" id="nav-avatar">MV</div>
+      <div class="user-info">
+        <div class="user-name" id="nav-user-name">Mario Vargas</div>
+        <div class="user-role" id="nav-user-role">Supervisor Minero</div>
+      </div>
+      <i class="ti ti-logout" style="font-size:16px;color:var(--color-text-tertiary)" aria-hidden="true"></i>
+    </div>
+  </div>
+</nav>
+
+<main class="content">
+
+<!-- ============ MINING PAGES ============ -->
+<div class="page active" id="page-dashboard">
+  <p class="page-title">Dashboard de trazabilidad</p>
+  <p class="page-sub">Métricas operativas en tiempo real</p>
+  <div class="cards-grid">
+    <div class="metric-card info"><div class="metric-val" id="mc-total">24</div><div class="metric-lbl">Lotes activos</div></div>
+    <div class="metric-card warn"><div class="metric-val">3</div><div class="metric-lbl">En tránsito</div></div>
+    <div class="metric-card danger"><div class="metric-val">2</div><div class="metric-lbl">Anomalías activas</div></div>
+    <div class="metric-card success"><div class="metric-val">11</div><div class="metric-lbl">Certificados</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><i class="ti ti-list" aria-hidden="true"></i> Lotes recientes</div>
+    <div class="table-wrap">
+    <table>
+      <tr><th>ID</th><th>Mineral</th><th>Peso (kg)</th><th>Estado</th><th>Acción</th></tr>
+      <tr><td>OT-2025-0012</td><td>Oro</td><td>450</td><td><span class="badge badge-green">Certificado</span></td><td><button class="btn btn-sm">Ver</button></td></tr>
+      <tr><td>OT-2025-0013</td><td>Plata</td><td>320</td><td><span class="badge badge-blue">En tránsito</span></td><td><button class="btn btn-sm">Ver</button></td></tr>
+      <tr><td>OT-2025-0014</td><td>Oro</td><td>210</td><td><span class="badge badge-red">Bloqueado</span></td><td><button class="btn btn-sm">Ver</button></td></tr>
+      <tr><td>OT-2025-0015</td><td>Cobre</td><td>780</td><td><span class="badge badge-amber">En origen</span></td><td><button class="btn btn-sm">Ver</button></td></tr>
+    </table>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title"><i class="ti ti-chart-bar" aria-hidden="true"></i> Lotes por mes</div>
+    <div class="chart-bars" id="dash-chart"></div>
+    <div class="chart-labels" id="dash-labels"></div>
+  </div>
+</div>
+
+<div class="page" id="page-register-batch">
+  <p class="page-title">Registro de lote</p>
+  <p class="page-sub">Captura mineral con validación GPS de zona autorizada</p>
+  <div id="offline-banner-reg" class="offline-banner" style="display:none"><i class="ti ti-wifi-off" aria-hidden="true"></i> Modo offline — 2 lotes pendientes de sincronización</div>
+  <div class="card">
+    <div class="card-title"><i class="ti ti-map-pin" aria-hidden="true"></i> Ubicación GPS capturada automáticamente</div>
+    <div class="map-placeholder"><i class="ti ti-map" style="font-size:28px" aria-hidden="true"></i><span>GPS: -12.0464, -77.0428 · Zona autorizada ✓</span></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Tipo de mineral</label><select><option>Oro</option><option>Plata</option><option>Cobre</option></select></div>
+      <div class="form-group"><label class="form-label">Peso (kg)</label><input type="text" placeholder="0 – 1000 kg para oro"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Notas adicionales</label><textarea placeholder="Observaciones del lote..."></textarea></div>
+    <div style="display:flex;gap:8px;margin-top:4px">
+      <button class="btn btn-primary" onclick="showToast('✓ Lote OT-2025-0016 registrado correctamente','success')"><i class="ti ti-check" aria-hidden="true"></i> Registrar lote</button>
+      <button class="btn" onclick="toggleOffline()"><i class="ti ti-wifi-off" aria-hidden="true"></i> Simular offline</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title"><i class="ti ti-rotate-clockwise" aria-hidden="true"></i> Cola de sincronización offline</div>
+    <table><tr><th>Lote temporal</th><th>Timestamp</th><th>Estado</th></tr>
+    <tr><td>TEMP-001</td><td>09/05 08:12</td><td><span class="badge badge-amber">Pendiente</span></td></tr>
+    <tr><td>TEMP-002</td><td>09/05 09:44</td><td><span class="badge badge-amber">Pendiente</span></td></tr>
+    </table>
+    <button class="btn btn-success" style="margin-top:10px" onclick="showToast('✓ 2 lotes sincronizados correctamente','success')"><i class="ti ti-cloud-upload" aria-hidden="true"></i> Sincronizar ahora</button>
+  </div>
+</div>
+
+<div class="page" id="page-custody">
+  <p class="page-title">Cadena de custodia</p>
+  <p class="page-sub">Transferencia y seguimiento GPS de lotes en tránsito</p>
+  <div class="card">
+    <div class="card-title"><i class="ti ti-qrcode" aria-hidden="true"></i> Aceptar custodia de lote</div>
+    <div style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap">
+      <div class="qr-box"><i class="ti ti-qrcode" style="font-size:32px" aria-hidden="true"></i></div>
+      <div style="flex:1;min-width:120px">
+        <div class="form-group"><label class="form-label">ID de lote (alternativa manual)</label><input type="text" placeholder="OT-2025-NNNN"></div>
+        <button class="btn btn-primary btn-sm" onclick="showToast('✓ Custodia aceptada — TransportStarted registrado','success')"><i class="ti ti-check" aria-hidden="true"></i> Aceptar custodia</button>
+      </div>
+    </div>
+    <div style="margin-top:12px;padding:8px 10px;background:var(--color-background-danger);border-radius:var(--border-radius-md);font-size:12px;color:var(--color-text-danger)">
+      <i class="ti ti-lock" aria-hidden="true"></i> Lote OT-2025-0014 bloqueado por anomalía — no se puede transferir custodia
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title"><i class="ti ti-map-2" aria-hidden="true"></i> Ruta en tránsito — OT-2025-0013</div>
+    <div class="status-flow">
+      <div class="status-step done">En origen</div>
+      <div class="status-step active">En tránsito</div>
+      <div class="status-step pending">En planta</div>
+      <div class="status-step pending">Certificado</div>
+    </div>
+    <div class="map-placeholder"><i class="ti ti-map-2" style="font-size:28px" aria-hidden="true"></i><span>Puntos GPS: Lima → Arequipa — última actualización: hace 2 h</span></div>
+    <div style="padding:8px 10px;background:var(--color-background-warning);border-radius:var(--border-radius-md);font-size:12px;color:var(--color-text-warning)">
+      <i class="ti ti-clock-exclamation" aria-hidden="true"></i> DelayedTransport — sin actualización GPS en más de 4 horas
+    </div>
+    <button class="btn btn-primary" style="margin-top:10px" onclick="showToast('✓ Ubicación actualizada correctamente','success')"><i class="ti ti-map-pin" aria-hidden="true"></i> Registrar nueva ubicación</button>
+  </div>
+</div>
+
+<div class="page" id="page-anomaly">
+  <p class="page-title">Anomalías y alertas</p>
+  <p class="page-sub">Reportar y gestionar anomalías en lotes</p>
+  <div class="card">
+    <div class="card-title"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Alertas automáticas detectadas</div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div style="padding:10px;background:var(--color-background-danger);border-radius:var(--border-radius-md);border-left:3px solid var(--color-border-danger)">
+        <div style="font-size:12px;font-weight:500;color:var(--color-text-danger)"><i class="ti ti-scale" aria-hidden="true"></i> WeightDiscrepancy — OT-2025-0014</div>
+        <div style="font-size:11px;color:var(--color-text-secondary);margin-top:2px">Diferencia de peso: 5.2% (límite: 2%) · Origen 450 kg → Refinería 427 kg</div>
+      </div>
+      <div style="padding:10px;background:var(--color-background-warning);border-radius:var(--border-radius-md);border-left:3px solid var(--color-border-warning)">
+        <div style="font-size:12px;font-weight:500;color:var(--color-text-warning)"><i class="ti ti-clock" aria-hidden="true"></i> DelayedTransport — OT-2025-0013</div>
+        <div style="font-size:11px;color:var(--color-text-secondary);margin-top:2px">Sin actualización GPS en 4 h 32 min · Ruta Lima → Arequipa</div>
+      </div>
+      <div style="padding:10px;background:var(--color-background-warning);border-radius:var(--border-radius-md);border-left:3px solid var(--color-border-warning)">
+        <div style="font-size:12px;font-weight:500;color:var(--color-text-warning)"><i class="ti ti-git-fork" aria-hidden="true"></i> StateSkipped — OT-2025-0011</div>
+        <div style="font-size:11px;color:var(--color-text-secondary);margin-top:2px">Lote pasó de "En Origen" a "En Planta" sin registrar TransportStarted</div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title"><i class="ti ti-message-report" aria-hidden="true"></i> Reportar anomalía manual</div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Lote afectado</label><input type="text" placeholder="OT-2025-NNNN"></div>
+      <div class="form-group"><label class="form-label">Categoría</label><select><option>Peso incorrecto</option><option>Contaminación</option><option>Sellado violado</option></select></div>
+    </div>
+    <div class="form-group"><label class="form-label">Descripción</label><textarea placeholder="Describe la anomalía detectada..."></textarea></div>
+    <div class="form-group"><label class="form-label">Evidencia fotográfica</label><input type="text" placeholder="Adjuntar imagen..."></div>
+    <button class="btn btn-danger" onclick="showToast('⚠ Lote bloqueado — AnomalyDetected registrado en blockchain','warn')"><i class="ti ti-lock" aria-hidden="true"></i> Reportar y bloquear lote</button>
+  </div>
+</div>
+
+<div class="page" id="page-qr">
+  <p class="page-title">Generación de QR</p>
+  <p class="page-sub">QR con firma digital para lotes con trazabilidad íntegra</p>
+  <div class="card">
+    <div class="card-title"><i class="ti ti-qrcode" aria-hidden="true"></i> Generar código QR</div>
+    <div class="form-group"><label class="form-label">Seleccionar lote</label>
+      <select id="qr-lot-select" onchange="checkQrLot()">
+        <option value="ok">OT-2025-0012 — Trazabilidad íntegra ✓</option>
+        <option value="blocked">OT-2025-0014 — Bloqueado por anomalía ✗</option>
+      </select>
+    </div>
+    <div id="qr-result" style="margin-top:12px"></div>
+    <button class="btn btn-primary" onclick="generateQr()" style="margin-top:10px"><i class="ti ti-qrcode" aria-hidden="true"></i> Generar QR</button>
+  </div>
+</div>
+
+<!-- ============ REFINERY (Adrián) — visible en mining ============ -->
+<div class="page" id="page-refinery">
+  <p class="page-title">Procesamiento en refinería</p>
+  <p class="page-sub">Recepción, división de lotes y registro de merma · Plan Platinum</p>
+  <div id="refinery-wall" class="upgrade-wall" style="display:none">
+    <div class="upgrade-icon"><i class="ti ti-crown" aria-hidden="true"></i></div>
+    <div class="upgrade-title">Esta función requiere plan Platinum</div>
+    <div class="upgrade-sub">El procesamiento en refinería está disponible exclusivamente para empresas con plan Platinum que cuenten con cadena completa de extracción, refinería y certificación.</div>
+    <button class="btn btn-primary" onclick="navTo('page-subscription')">Ver planes <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
+  </div>
+  <div id="refinery-content">
+    <div class="card">
+      <div class="card-title"><i class="ti ti-building-factory" aria-hidden="true"></i> Recepción de lote en refinería</div>
+      <div class="form-group"><label class="form-label">Lote a recibir</label><input type="text" placeholder="Escanear QR o ingresar OT-2025-NNNN"></div>
+      <div class="form-group"><label class="form-label">Peso recibido (kg)</label><input type="text" placeholder="kg declarado en refinería"></div>
+      <div style="padding:8px 10px;background:var(--color-background-warning);border-radius:var(--border-radius-md);font-size:12px;color:var(--color-text-warning);margin-bottom:10px">
+        <i class="ti ti-alert-triangle" aria-hidden="true"></i> Si la diferencia de peso supera el 2%, se generará automáticamente una alerta WeightDiscrepancy y el lote quedará bloqueado.
+      </div>
+      <button class="btn btn-primary" onclick="showToast('✓ BatchReceived registrado — lote en planta','success')"><i class="ti ti-check" aria-hidden="true"></i> Confirmar recepción</button>
+    </div>
+    <div class="card">
+      <div class="card-title"><i class="ti ti-scissors" aria-hidden="true"></i> División de lote en sublotes</div>
+      <div class="form-group"><label class="form-label">Lote padre</label><input type="text" value="OT-2025-0012 — 450 kg"></div>
+      <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:8px">Distribución de sublotes (suma debe ser exactamente 450 kg)</div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Sublote A (kg)</label><input type="text" placeholder="225"></div>
+        <div class="form-group"><label class="form-label">Sublote B (kg)</label><input type="text" placeholder="225"></div>
+      </div>
+      <button class="btn btn-primary" onclick="showToast('✓ Sublotes OT-2025-0012-A y -B creados — ChildBatchCreated registrado','success')"><i class="ti ti-git-fork" aria-hidden="true"></i> Dividir lote</button>
+    </div>
+    <div class="card">
+      <div class="card-title"><i class="ti ti-trending-down" aria-hidden="true"></i> Registro de merma</div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Lote</label><input type="text" placeholder="OT-2025-NNNN"></div>
+        <div class="form-group"><label class="form-label">Tipo de pérdida</label><select><option>Evaporación</option><option>Residuo</option><option>Contaminación</option></select></div>
+      </div>
+      <div class="form-group"><label class="form-label">Porcentaje de merma real (%)</label><input type="text" placeholder="0.0 – 100.0"></div>
+      <div style="padding:8px;background:#EAF3DE;border-radius:var(--border-radius-md);font-size:12px;color:#27500A;margin-bottom:10px">Eficiencia: 97.2% — dentro del rango objetivo para Oro (≤2.5% merma)</div>
+      <button class="btn btn-primary" onclick="showToast('✓ Merma registrada — indicador de eficiencia actualizado','success')"><i class="ti ti-check" aria-hidden="true"></i> Registrar merma</button>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="page-analytics">
+  <p class="page-title">Analytics y reportes</p>
+  <p class="page-sub">Métricas operativas, ESG y análisis comparativo</p>
+  <div class="cards-grid">
+    <div class="metric-card"><div class="metric-val">4.2 h</div><div class="metric-lbl">Tiempo promedio por etapa</div></div>
+    <div class="metric-card warn"><div class="metric-val">1.8%</div><div class="metric-lbl">Merma promedio</div></div>
+    <div class="metric-card success"><div class="metric-val">94%</div><div class="metric-lbl">Tasa de certificación</div></div>
+    <div class="metric-card info"><div class="metric-val">7d 3h</div><div class="metric-lbl">Ciclo total promedio</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><i class="ti ti-chart-bar" aria-hidden="true"></i> Lotes certificados por semana</div>
+    <div class="chart-bars">
+      <div class="bar" style="height:60%;background:#B5D4F4"></div>
+      <div class="bar" style="height:75%;background:#B5D4F4"></div>
+      <div class="bar" style="height:45%;background:#B5D4F4"></div>
+      <div class="bar" style="height:90%;background:#1B3A6B"></div>
+      <div class="bar" style="height:65%;background:#B5D4F4"></div>
+      <div class="bar" style="height:80%;background:#B5D4F4"></div>
+      <div class="bar" style="height:55%;background:#B5D4F4"></div>
+    </div>
+    <div class="chart-labels"><span class="chart-lbl">L</span><span class="chart-lbl">M</span><span class="chart-lbl">X</span><span class="chart-lbl">J</span><span class="chart-lbl">V</span><span class="chart-lbl">S</span><span class="chart-lbl">D</span></div>
+  </div>
+  <div id="esg-wall" class="upgrade-wall" style="display:none">
+    <div class="upgrade-icon"><i class="ti ti-leaf" aria-hidden="true"></i></div>
+    <div class="upgrade-title">Reportes ESG — Plan Platinum requerido</div>
+    <div class="upgrade-sub">Los reportes ESG y el análisis comparativo avanzado están disponibles exclusivamente en el plan Platinum.</div>
+    <button class="btn btn-primary" onclick="navTo('page-subscription')">Actualizar a Platinum <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
+  </div>
+  <div id="esg-content" style="display:none">
+    <div class="card">
+      <div class="card-title"><i class="ti ti-leaf" aria-hidden="true"></i> Reporte ESG — Mayo 2025</div>
+      <div class="cards-grid">
+        <div class="metric-card success"><div class="metric-val">12 t</div><div class="metric-lbl">CO₂ evitado</div></div>
+        <div class="metric-card success"><div class="metric-val">98%</div><div class="metric-lbl">Cumplimiento ético</div></div>
+        <div class="metric-card success"><div class="metric-val">0</div><div class="metric-lbl">Violaciones laborales</div></div>
+      </div>
+      <button class="btn" onclick="showToast('✓ Reporte ESG PDF generado','success')"><i class="ti ti-download" aria-hidden="true"></i> Exportar PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ JEWELRY PAGES ============ -->
+<div class="page" id="page-jewelry-inventory">
+  <p class="page-title">Inventario de joyería</p>
+  <p class="page-sub">Stock certificado OpalTrace y material de origen externo</p>
+  <div class="section-split">
+    <div class="card green-stock">
+      <div class="card-title" style="color:#27500A"><i class="ti ti-shield-check" aria-hidden="true"></i> Stock certificado</div>
+      <table><tr><th>Material</th><th>Peso (g)</th><th>Cert.</th></tr>
+      <tr><td>Oro 18k</td><td>450</td><td><span class="badge badge-green">CERT-2025-0012</span></td></tr>
+      <tr><td>Plata 925</td><td>320</td><td><span class="badge badge-green">CERT-2025-0009</span></td></tr>
+      </table>
+    </div>
+    <div class="card gray-stock">
+      <div class="card-title" style="color:#444441"><i class="ti ti-package" aria-hidden="true"></i> Stock externo</div>
+      <table><tr><th>Material</th><th>Peso (g)</th><th>Proveedor</th></tr>
+      <tr><td>Bronce</td><td>1200</td><td>Proveedor XY</td></tr>
+      </table>
+      <div style="margin-top:8px;font-size:11px;color:var(--color-text-danger)"><i class="ti ti-ban" aria-hidden="true"></i> Sin certificado OpalTrace disponible</div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title"><i class="ti ti-plus" aria-hidden="true"></i> Ingresar material externo</div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Material</label><input type="text" placeholder="Tipo de material"></div>
+      <div class="form-group"><label class="form-label">Proveedor (obligatorio)</label><input type="text" placeholder="Nombre del proveedor externo"></div>
+    </div>
+    <div style="font-size:11px;color:var(--color-text-danger);margin-bottom:8px"><i class="ti ti-ban" aria-hidden="true"></i> Este material no podrá recibir certificación OpalTrace ni mezclarse con stock certificado</div>
+    <button class="btn" onclick="showToast('✓ Material externo registrado — isCertifiedSource: false','success')"><i class="ti ti-check" aria-hidden="true"></i> Registrar</button>
+  </div>
+</div>
+
+<div class="page" id="page-receive-material">
+  <p class="page-title">Recepción de material certificado</p>
+  <p class="page-sub">Ingreso de material con trazabilidad OpalTrace verificada</p>
+  <div class="card">
+    <div class="card-title"><i class="ti ti-qrcode" aria-hidden="true"></i> Escanear QR del lote OpalTrace</div>
+    <div style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;margin-bottom:12px">
+      <div class="qr-box"><i class="ti ti-qrcode" style="font-size:32px" aria-hidden="true"></i></div>
+      <div style="flex:1">
+        <div class="timeline">
+          <div class="timeline-item"><div class="tl-dot green"><i class="ti ti-pickaxe" aria-hidden="true"></i></div><div class="tl-body"><div class="tl-title">MineralExtracted</div><div class="tl-meta">05/05 · Lima</div></div></div>
+          <div class="timeline-item"><div class="tl-dot blue"><i class="ti ti-truck" aria-hidden="true"></i></div><div class="tl-body"><div class="tl-title">TransportStarted</div><div class="tl-meta">06/05 · Lima</div></div></div>
+          <div class="timeline-item"><div class="tl-dot amber"><i class="ti ti-building-factory" aria-hidden="true"></i></div><div class="tl-body"><div class="tl-title">BatchReceived</div><div class="tl-meta">07/05 · Arequipa</div></div></div>
+          <div class="timeline-item"><div class="tl-dot purple"><i class="ti ti-diamond" aria-hidden="true"></i></div><div class="tl-body"><div class="tl-title">MaterialReceived ✓</div><div class="tl-meta">09/05 · Joyería</div></div></div>
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="showToast('✓ Material aceptado — isCertifiedSource: true','success')"><i class="ti ti-shield-check" aria-hidden="true"></i> Aceptar como stock certificado</button>
+  </div>
+</div>
+
+<div class="page" id="page-certify">
+  <p class="page-title">Certificación de producto</p>
+  <p class="page-sub">Validación de integridad y emisión de certificado digital</p>
+  <div class="card">
+    <div class="card-title"><i class="ti ti-certificate" aria-hidden="true"></i> Iniciar proceso de certificación</div>
+    <div class="form-group"><label class="form-label">Producto a certificar</label>
+      <select id="cert-product" onchange="checkCertProduct()">
+        <option value="ok">Anillo Oro 18k — trazabilidad íntegra ✓</option>
+        <option value="ext">Pulsera mixta — contiene material externo ✗</option>
+        <option value="inc">Collar — trazabilidad incompleta ✗</option>
+      </select>
+    </div>
+    <div id="cert-status" style="margin:10px 0"></div>
+    <button class="btn btn-primary" onclick="tryCertify()"><i class="ti ti-certificate" aria-hidden="true"></i> Certificar producto</button>
+  </div>
+  <div class="card">
+    <div class="card-title"><i class="ti ti-download" aria-hidden="true"></i> Certificados emitidos</div>
+    <table><tr><th>Certificado</th><th>Producto</th><th>Fecha</th><th>Acción</th></tr>
+    <tr><td><span class="badge badge-green">CERT-2025-0012</span></td><td>Anillo Oro 18k</td><td>07/05/2025</td><td><button class="btn btn-sm" onclick="showToast('✓ PDF descargado — CertificateDownloaded registrado','success')"><i class="ti ti-download" aria-hidden="true"></i> PDF</button></td></tr>
+    <tr><td><span class="badge badge-green">CERT-2025-0009</span></td><td>Collar Plata</td><td>03/05/2025</td><td><button class="btn btn-sm" onclick="showToast('✓ PDF descargado','success')"><i class="ti ti-download" aria-hidden="true"></i> PDF</button></td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ============ SHARED PAGES ============ -->
+<div class="page" id="page-subscription">
+  <p class="page-title">Planes y suscripción</p>
+  <p class="page-sub">Gestión de plan, facturación y cancelación</p>
+  <div class="plan-cards">
+    <div class="plan-card">
+      <div class="plan-name">Silver</div>
+      <div class="plan-price">$29<span style="font-size:12px;font-weight:400">/mes</span></div>
+      <div class="plan-feature"><i class="ti ti-check" style="color:#639922" aria-hidden="true"></i> Consumer Experience</div>
+      <div class="plan-feature"><i class="ti ti-check" style="color:#639922" aria-hidden="true"></i> IAM</div>
+      <div class="plan-feature"><i class="ti ti-x" style="color:#E24B4A" aria-hidden="true"></i> Extracción mineral</div>
+      <button class="btn btn-sm" style="margin-top:10px;width:100%" onclick="showToast('Downgrade a Silver requiere resolver operaciones activas','warn')">Degradar</button>
+    </div>
+    <div class="plan-card current" id="current-plan-card">
+      <div style="margin-bottom:6px"><span class="badge badge-blue">Plan actual</span></div>
+      <div class="plan-name" id="current-plan-name">Gold</div>
+      <div class="plan-price" id="current-plan-price">$79<span style="font-size:12px;font-weight:400">/mes</span></div>
+      <div class="plan-feature"><i class="ti ti-check" style="color:#639922" aria-hidden="true"></i> Todo Silver</div>
+      <div class="plan-feature"><i class="ti ti-check" style="color:#639922" aria-hidden="true"></i> Extracción mineral</div>
+      <div class="plan-feature"><i class="ti ti-check" style="color:#639922" aria-hidden="true"></i> Cadena de custodia</div>
+      <div class="plan-feature"><i class="ti ti-check" style="color:#639922" aria-hidden="true"></i> Inventario y certificación</div>
+      <div class="plan-feature"><i class="ti ti-x" style="color:#E24B4A" aria-hidden="true"></i> Refinería (Platinum)</div>
+      <button class="btn btn-sm" style="margin-top:10px;width:100%;opacity:.5" disabled>Plan actual</button>
+    </div>
+    <div class="plan-card">
+      <div class="plan-name">Platinum</div>
+      <div class="plan-price">$149<span style="font-size:12px;font-weight:400">/mes</span></div>
+      <div class="plan-feature"><i class="ti ti-check" style="color:#639922" aria-hidden="true"></i> Todo Gold</div>
+      <div class="plan-feature"><i class="ti ti-check" style="color:#639922" aria-hidden="true"></i> Refinería y sublotes</div>
+      <div class="plan-feature"><i class="ti ti-check" style="color:#639922" aria-hidden="true"></i> Reportes ESG</div>
+      <div class="plan-feature"><i class="ti ti-check" style="color:#639922" aria-hidden="true"></i> Análisis comparativo</div>
+      <button class="btn btn-sm btn-primary" style="margin-top:10px;width:100%" onclick="upgradeToPlatinum()">Actualizar</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title"><i class="ti ti-receipt" aria-hidden="true"></i> Historial de facturación</div>
+    <table><tr><th>Fecha</th><th>Plan</th><th>Monto</th><th>Estado</th><th>Recibo</th></tr>
+    <tr><td>01/05/2025</td><td>Gold</td><td>$79</td><td><span class="badge badge-green">Completado</span></td><td><button class="btn btn-sm" onclick="showToast('✓ Recibo PDF descargado','success')"><i class="ti ti-download" aria-hidden="true"></i></button></td></tr>
+    <tr><td>01/04/2025</td><td>Gold</td><td>$79</td><td><span class="badge badge-green">Completado</span></td><td><button class="btn btn-sm" onclick="showToast('✓ Recibo PDF descargado','success')"><i class="ti ti-download" aria-hidden="true"></i></button></td></tr>
+    <tr><td>01/03/2025</td><td>Silver</td><td>$29</td><td><span class="badge badge-green">Completado</span></td><td><button class="btn btn-sm" onclick="showToast('✓ Recibo PDF descargado','success')"><i class="ti ti-download" aria-hidden="true"></i></button></td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <div class="card-title" style="color:var(--color-text-danger)"><i class="ti ti-ban" aria-hidden="true"></i> Cancelar suscripción</div>
+    <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:10px">El acceso se mantiene hasta el fin del ciclo actual. Tendrás acceso de solo lectura durante 30 días después de la cancelación.</div>
+    <button class="btn btn-danger btn-sm" onclick="showToast('Suscripción cancelada — acceso hasta 01/06/2025','warn')"><i class="ti ti-ban" aria-hidden="true"></i> Cancelar suscripción</button>
+  </div>
+</div>
+
+<div class="page" id="page-auth">
+  <p class="page-title">Acceso a OpalTrace</p>
+  <p class="page-sub">Registro e inicio de sesión</p>
+  <div class="stepper">
+    <div class="step done" id="step1">1. Credenciales</div>
+    <div class="step active" id="step2">2. Datos fiscales</div>
+    <div class="step pending" id="step3">3. Plan</div>
+  </div>
+  <div class="card">
+    <div class="card-title"><i class="ti ti-building" aria-hidden="true"></i> Registro empresarial</div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Razón social</label><input type="text" placeholder="Empresa S.A.C."></div>
+      <div class="form-group"><label class="form-label">RUC (11 dígitos)</label><input type="text" placeholder="20512345678"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Correo corporativo</label><input type="email" placeholder="usuario@empresa.com"></div>
+      <div class="form-group"><label class="form-label">Contraseña (mín. 8 chars)</label><input type="password" placeholder="••••••••"></div>
+    </div>
+    <div style="font-size:11px;color:var(--color-text-danger);margin-bottom:10px"><i class="ti ti-info-circle" aria-hidden="true"></i> Se rechazan correos de dominio público (gmail, hotmail, yahoo)</div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-primary" onclick="showToast('✓ Cuenta creada — redirigiendo al onboarding','success')"><i class="ti ti-check" aria-hidden="true"></i> Registrar empresa</button>
+      <button class="btn" onclick="showToast('Accediendo con credenciales...','success')"><i class="ti ti-login" aria-hidden="true"></i> Iniciar sesión</button>
+    </div>
+  </div>
+  <div class="card" id="consumer-register-prompt" style="display:none">
+    <div class="card-title"><i class="ti ti-info-circle" aria-hidden="true"></i> ¿Eres empresa minera o joyería?</div>
+    <div style="font-size:13px;color:var(--color-text-secondary);margin-bottom:12px">Tu cuenta de consumidor tiene plan Silver. Para acceder a funcionalidades empresariales (extracción, inventario, refinería), necesitas registrarte con una cuenta empresarial (minería o joyería).</div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-primary" onclick="setRole('mining');navTo('page-auth')"><i class="ti ti-pickaxe" aria-hidden="true"></i> Registrarme como minería</button>
+      <button class="btn" onclick="setRole('jewelry');navTo('page-auth')"><i class="ti ti-diamond" aria-hidden="true"></i> Registrarme como joyería</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ CONSUMER PAGES ============ -->
+<div class="page" id="page-verify">
+  <p class="page-title">Verificar autenticidad</p>
+  <p class="page-sub">Escanea el QR de tu joya para confirmar su origen</p>
+  <div class="card">
+    <div class="card-title"><i class="ti ti-qrcode" aria-hidden="true"></i> Verificar por QR o código</div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
+      <div class="qr-box" style="cursor:pointer" onclick="simulateVerify('ok')"><i class="ti ti-qrcode" style="font-size:32px" aria-hidden="true"></i></div>
+      <div style="flex:1;min-width:120px">
+        <div class="form-group"><label class="form-label">Código de certificado</label><input type="text" id="cert-code" placeholder="CERT-2025-NNNN"></div>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-primary btn-sm" onclick="simulateVerify('ok')"><i class="ti ti-search" aria-hidden="true"></i> Verificar</button>
+          <button class="btn btn-sm" onclick="simulateVerify('fail')">Probar QR inválido</button>
+        </div>
+      </div>
+    </div>
+    <div id="verify-output"></div>
+  </div>
+  <div class="card" id="geo-map-card" style="display:none">
+    <div class="card-title"><i class="ti ti-map-2" aria-hidden="true"></i> Recorrido geográfico del mineral</div>
+    <div class="map-placeholder"><i class="ti ti-map-2" style="font-size:28px" aria-hidden="true"></i><span>Lima → Arequipa → Lima · 3 puntos GPS verificados en blockchain</span></div>
+    <div class="timeline" style="margin-top:12px">
+      <div class="timeline-item"><div class="tl-dot green"><i class="ti ti-pickaxe" aria-hidden="true"></i></div><div class="tl-body"><div class="tl-title">Extracción — Lima, Perú</div><div class="tl-meta">05/05/2025 · Hash: 0xA1B2C3... <span style="color:var(--color-text-info)">ver blockchain</span></div></div></div>
+      <div class="timeline-item"><div class="tl-dot blue"><i class="ti ti-truck" aria-hidden="true"></i></div><div class="tl-body"><div class="tl-title">Transporte — En ruta</div><div class="tl-meta">06/05/2025 · Hash: 0xD4E5F6...</div></div></div>
+      <div class="timeline-item"><div class="tl-dot amber"><i class="ti ti-building-factory" aria-hidden="true"></i></div><div class="tl-body"><div class="tl-title">Refinería — Arequipa</div><div class="tl-meta">07/05/2025 · Hash: 0xG7H8I9...</div></div></div>
+      <div class="timeline-item"><div class="tl-dot purple"><i class="ti ti-diamond" aria-hidden="true"></i></div><div class="tl-body"><div class="tl-title">Certificación — Joyería Lima</div><div class="tl-meta">09/05/2025 · CERT-2025-0012</div></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="page-consumer-history">
+  <p class="page-title">Mis joyas verificadas</p>
+  <p class="page-sub">Historial de verificaciones de autenticidad realizadas</p>
+  <div class="card">
+    <table>
+      <tr><th>Certificado</th><th>Producto</th><th>Fecha verif.</th><th>Resultado</th></tr>
+      <tr><td>CERT-2025-0012</td><td>Anillo Oro 18k</td><td>09/05/2025</td><td><span class="badge badge-green">Auténtico</span></td></tr>
+      <tr><td>CERT-2024-0087</td><td>Collar Plata</td><td>12/03/2025</td><td><span class="badge badge-green">Auténtico</span></td></tr>
+      <tr><td>CERT-2024-0055</td><td>Pulsera</td><td>01/01/2025</td><td><span class="badge badge-red">No verificable</span></td></tr>
+    </table>
+  </div>
+  <div class="upgrade-wall">
+    <div class="upgrade-icon"><i class="ti ti-building" aria-hidden="true"></i></div>
+    <div class="upgrade-title">¿Tienes una empresa minera o joyería?</div>
+    <div class="upgrade-sub">Tu cuenta de consumidor (plan Silver) está diseñada para verificar joyas. Si gestionas una empresa del sector minero o joyero, regístrate con una cuenta empresarial para acceder a todas las funcionalidades de trazabilidad.</div>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+      <button class="btn btn-primary" onclick="setRole('mining');navTo('page-auth')"><i class="ti ti-pickaxe" aria-hidden="true"></i> Registrarme como minería</button>
+      <button class="btn" onclick="setRole('jewelry');navTo('page-auth')"><i class="ti ti-diamond" aria-hidden="true"></i> Registrarme como joyería</button>
+    </div>
+  </div>
+</div>
+
+</main>
+</div>
+</div>
+
+<div id="toast" style="position:fixed;bottom:20px;right:20px;padding:10px 16px;border-radius:var(--border-radius-md);font-size:13px;font-weight:500;opacity:0;transition:opacity .2s;pointer-events:none;max-width:320px;z-index:9999"></div>
+
+<script>
+const ROLES={
+  mining:{
+    plan:'gold',planLabel:'Plan Gold',planClass:'plan-gold',
+    avatar:'MV',avatarClass:'av-amber',name:'Mario Vargas',role:'Supervisor Minero',
+    navSections:[
+      {label:'Operaciones',items:[
+        {icon:'ti-layout-dashboard',label:'Dashboard',page:'page-dashboard'},
+        {icon:'ti-plus',label:'Registrar lote',page:'page-register-batch'},
+        {icon:'ti-truck',label:'Cadena de custodia',page:'page-custody'},
+        {icon:'ti-alert-triangle',label:'Anomalías',page:'page-anomaly'},
+        {icon:'ti-qrcode',label:'Generar QR',page:'page-qr'},
+        {icon:'ti-building-factory',label:'Refinería',page:'page-refinery',lock:'Platinum'},
+      ]},
+      {label:'Reportes',items:[
+        {icon:'ti-chart-line',label:'Analytics',page:'page-analytics'},
+      ]},
+      {label:'Cuenta',items:[
+        {icon:'ti-credit-card',label:'Suscripción',page:'page-subscription'},
+        {icon:'ti-user',label:'Registrarse',page:'page-auth'},
+      ]},
+    ]
+  },
+  jewelry:{
+    plan:'gold',planLabel:'Plan Gold',planClass:'plan-gold',
+    avatar:'CL',avatarClass:'av-purple',name:'Carmen López',role:'Admin Joyería',
+    navSections:[
+      {label:'Inventario',items:[
+        {icon:'ti-layout-dashboard',label:'Dashboard',page:'page-dashboard'},
+        {icon:'ti-package',label:'Inventario',page:'page-jewelry-inventory'},
+        {icon:'ti-shield-check',label:'Recibir material',page:'page-receive-material'},
+        {icon:'ti-certificate',label:'Certificar',page:'page-certify'},
+        {icon:'ti-building-factory',label:'Refinería',page:'page-refinery',lock:'Platinum'},
+      ]},
+      {label:'Reportes',items:[
+        {icon:'ti-chart-line',label:'Analytics',page:'page-analytics'},
+      ]},
+      {label:'Cuenta',items:[
+        {icon:'ti-credit-card',label:'Suscripción',page:'page-subscription'},
+        {icon:'ti-user',label:'Registrarse',page:'page-auth'},
+      ]},
+    ]
+  },
+  consumer:{
+    plan:'silver',planLabel:'Plan Silver',planClass:'plan-silver',
+    avatar:'AP',avatarClass:'av-teal',name:'Ana Pérez',role:'Consumidor Final',
+    navSections:[
+      {label:'Verificación',items:[
+        {icon:'ti-scan',label:'Verificar joya',page:'page-verify'},
+        {icon:'ti-history',label:'Mis joyas',page:'page-consumer-history'},
+      ]},
+      {label:'Cuenta',items:[
+        {icon:'ti-credit-card',label:'Suscripción',page:'page-subscription'},
+        {icon:'ti-building',label:'Registrar empresa',page:'page-auth'},
+      ]},
+    ]
+  }
+};
+
+let currentRole='mining';
+let currentPage='page-dashboard';
+
+function setRole(role){
+  currentRole=role;
+  document.querySelectorAll('.role-btn').forEach((b,i)=>{
+    b.classList.toggle('active',['mining','jewelry','consumer'][i]===role);
+  });
+  const cfg=ROLES[role];
+  document.getElementById('plan-indicator').textContent=cfg.planLabel;
+  document.getElementById('nav-avatar').textContent=cfg.avatar;
+  document.getElementById('nav-avatar').className='avatar '+cfg.avatarClass;
+  document.getElementById('nav-user-name').textContent=cfg.name;
+  document.getElementById('nav-user-role').textContent=cfg.role;
+  const pb=document.getElementById('nav-plan-badge');
+  pb.innerHTML=`<div class="nav-plan ${cfg.planClass}" style="margin:8px 10px 4px">${cfg.planLabel}</div>`;
+  const navItems=document.getElementById('nav-items');
+  navItems.innerHTML='';
+  cfg.navSections.forEach(sec=>{
+    const secEl=document.createElement('div');
+    secEl.className='nav-section';
+    secEl.textContent=sec.label;
+    navItems.appendChild(secEl);
+    sec.items.forEach(item=>{
+      const el=document.createElement('div');
+      el.className='nav-item';
+      el.id='nav-'+item.page;
+      el.onclick=()=>navTo(item.page);
+      let lockBadge=item.lock?`<span class="badge-lock">${item.lock}</span>`:'';
+      el.innerHTML=`<i class="ti ${item.icon}" aria-hidden="true"></i>${item.label}${lockBadge}`;
+      navItems.appendChild(el);
+    });
+  });
+  const firstPage=cfg.navSections[0].items[0].page;
+  navTo(firstPage);
+  if(role==='mining'){
+    const ref=document.getElementById('refinery-wall');
+    const refc=document.getElementById('refinery-content');
+    if(cfg.plan==='gold'){ref.style.display='block';refc.style.display='none';}
+    else{ref.style.display='none';refc.style.display='block';}
+    const esgw=document.getElementById('esg-wall');
+    const esgc=document.getElementById('esg-content');
+    if(cfg.plan==='gold'){esgw.style.display='block';esgc.style.display='none';}
+    else{esgw.style.display='none';esgc.style.display='block';}
+  }
+  if(role==='consumer'){
+    document.getElementById('consumer-register-prompt').style.display='block';
+  } else {
+    document.getElementById('consumer-register-prompt').style.display='none';
+  }
+  checkCertProduct();
+  checkQrLot();
+}
+
+function navTo(pageId){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const p=document.getElementById(pageId);
+  if(p){p.classList.add('active');currentPage=pageId;}
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const ni=document.getElementById('nav-'+pageId);
+  if(ni)ni.classList.add('active');
+  document.querySelector('.content').scrollTop=0;
+}
+
+function showToast(msg,type){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.style.background=type==='success'?'var(--color-background-success)':type==='warn'?'var(--color-background-warning)':'var(--color-background-danger)';
+  t.style.color=type==='success'?'var(--color-text-success)':type==='warn'?'var(--color-text-warning)':'var(--color-text-danger)';
+  t.style.border='0.5px solid '+(type==='success'?'var(--color-border-success)':type==='warn'?'var(--color-border-warning)':'var(--color-border-danger)');
+  t.style.opacity='1';
+  setTimeout(()=>t.style.opacity='0',3000);
+}
+
+function toggleOffline(){
+  const b=document.getElementById('offline-banner-reg');
+  b.style.display=b.style.display==='none'?'flex':'none';
+}
+
+function checkQrLot(){
+  const sel=document.getElementById('qr-lot-select');
+  if(!sel)return;
+  document.getElementById('qr-result').innerHTML='';
+}
+
+function generateQr(){
+  const sel=document.getElementById('qr-lot-select');
+  const res=document.getElementById('qr-result');
+  if(sel.value==='ok'){
+    res.innerHTML=`<div class="verify-result verify-ok"><div class="verify-icon"><i class="ti ti-qrcode" style="color:#27500A;font-size:36px" aria-hidden="true"></i></div><div class="verify-title" style="color:#27500A">QR generado correctamente</div><div class="verify-sub">OT-2025-0012 · Firma digital: 0xABC123... <button class="btn btn-sm" style="margin-top:8px" onclick="showToast('✓ QR PNG descargado','success')"><i class="ti ti-download" aria-hidden="true"></i> Descargar PNG</button></div></div>`;
+  } else {
+    res.innerHTML=`<div style="padding:10px;background:var(--color-background-danger);border-radius:var(--border-radius-md);font-size:12px;color:var(--color-text-danger)"><i class="ti ti-ban" aria-hidden="true"></i> HTTP 422 — El lote está bloqueado por anomalía activa. Resuelve la anomalía antes de generar el QR.</div>`;
+  }
+}
+
+function simulateVerify(result){
+  const out=document.getElementById('verify-output');
+  const mapCard=document.getElementById('geo-map-card');
+  if(result==='ok'){
+    out.innerHTML=`<div class="verify-result verify-ok"><div class="verify-icon"><i class="ti ti-shield-check" style="color:#27500A;font-size:36px" aria-hidden="true"></i></div><div class="verify-title" style="color:#27500A">Producto auténtico certificado</div><div class="verify-sub">CERT-2025-0012 · Anillo Oro 18k · Joyería Lima · 09/05/2025<br>Evento AuthenticityVerified registrado con timestamp</div></div>`;
+    mapCard.style.display='block';
+  } else {
+    out.innerHTML=`<div class="verify-result verify-fail"><div class="verify-icon"><i class="ti ti-shield-x" style="color:#791F1F;font-size:36px" aria-hidden="true"></i></div><div class="verify-title" style="color:#791F1F">Autenticidad no verificable</div><div class="verify-sub">QR no registrado en el sistema OpalTrace. Motivo: firma digital inválida.<br>Contacta al vendedor para aclaración.</div></div>`;
+    mapCard.style.display='none';
+  }
+}
+
+function checkCertProduct(){
+  const sel=document.getElementById('cert-product');
+  const st=document.getElementById('cert-status');
+  if(!sel||!st)return;
+  if(sel.value==='ok'){
+    st.innerHTML=`<div style="padding:8px 10px;background:#EAF3DE;border-radius:var(--border-radius-md);font-size:12px;color:#27500A"><i class="ti ti-check" aria-hidden="true"></i> Trazabilidad íntegra verificada — todos los eventos presentes, sin anomalías, isCertifiedSource: true</div>`;
+  } else if(sel.value==='ext'){
+    st.innerHTML=`<div style="padding:8px 10px;background:var(--color-background-danger);border-radius:var(--border-radius-md);font-size:12px;color:var(--color-text-danger)"><i class="ti ti-ban" aria-hidden="true"></i> HTTP 422 — CertificationRejected: Producto contiene material de origen externo. No elegible para certificación OpalTrace.</div>`;
+  } else {
+    st.innerHTML=`<div style="padding:8px 10px;background:var(--color-background-warning);border-radius:var(--border-radius-md);font-size:12px;color:var(--color-text-warning)"><i class="ti ti-alert-triangle" aria-hidden="true"></i> HTTP 422 — CertificationRejected: Lote OT-2025-0013 — falta evento TransportStarted en la cadena.</div>`;
+  }
+}
+
+function tryCertify(){
+  const sel=document.getElementById('cert-product');
+  if(sel.value==='ok'){
+    showToast('✓ CertificationGranted — CERT-2025-0016 emitido y PDF disponible','success');
+  } else {
+    showToast('✗ Certificación rechazada — revisa los requisitos indicados','warn');
+  }
+}
+
+function upgradeToPlatinum(){
+  ROLES['mining'].plan='platinum';
+  ROLES['mining'].planLabel='Plan Platinum';
+  ROLES['mining'].planClass='plan-platinum';
+  ROLES['jewelry'].plan='platinum';
+  ROLES['jewelry'].planLabel='Plan Platinum';
+  ROLES['jewelry'].planClass='plan-platinum';
+  showToast('✓ Actualizado a Platinum — nuevas funcionalidades habilitadas','success');
+  const role=currentRole;
+  setRole(role);
+  navTo('page-subscription');
+}
+
+const bars=[5,7,4,9,6,8,5];
+const chartEl=document.getElementById('dash-chart');
+const labelsEl=document.getElementById('dash-labels');
+if(chartEl){
+  bars.forEach((h,i)=>{
+    const b=document.createElement('div');
+    b.className='bar';
+    b.style.height=(h/10*100)+'%';
+    b.style.background=i===3?'#1B3A6B':'#B5D4F4';
+    chartEl.appendChild(b);
+    const l=document.createElement('span');
+    l.className='chart-lbl';
+    l.textContent=['L','M','X','J','V','S','D'][i];
+    labelsEl.appendChild(l);
+  });
+}
+
+setRole('mining');
+</script>

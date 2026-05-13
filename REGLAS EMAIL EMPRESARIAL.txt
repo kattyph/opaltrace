@@ -1,0 +1,70 @@
+REGLAS VALIDACIÓN EMAIL EMPRESARIAL
+
+Crea un validador de email empresarial como componente React.
+
+## Extensiones permitidas (lista exacta)
+.com, .org, .pe
+
+## Dominios bloqueados
+
+// Gmail
+gmail.com, googlemail.com
+
+// Hotmail / Live / MSN
+hotmail.com, hotmail.es, hotmail.co.uk, hotmail.fr, hotmail.it, hotmail.de,
+live.com, live.es, live.co.uk, live.fr, msn.com
+
+// Outlook
+outlook.com, outlook.es, outlook.co.uk, outlook.fr, outlook.it, outlook.de
+
+// Yahoo
+yahoo.com, yahoo.es, yahoo.co.uk, yahoo.fr, yahoo.com.mx, yahoo.com.ar
+
+## Reglas de formato
+
+1. Contiene exactamente un @
+2. Usuario válido antes del @ → /^[a-zA-Z0-9._%+\-]+$/ sin puntos al inicio/fin
+3. Dominio con al menos 2 caracteres antes del punto → /^[a-zA-Z0-9\-]+$/
+4. Extensión debe ser exactamente: com | org | pe
+
+## Reglas de dominio empresarial
+
+5. No es dominio Gmail
+6. No es dominio Hotmail/Live
+7. No es dominio Outlook
+8. No es dominio Yahoo
+
+## Estados del resultado
+
+- Válido → "Email empresarial válido" (verde)
+- Inválido → "No válido" (rojo) + mensaje según qué regla falló primero
+
+## Mensajes de error por regla (en orden de prioridad)
+
+- Sin @ → "Falta el símbolo @."
+- Usuario inválido → "El usuario antes del @ contiene caracteres inválidos."
+- Dominio inválido → "El dominio no tiene un formato válido (ej: empresa.com)."
+- TLD no permitido → "Solo se permiten extensiones .com, .org o .pe."
+- Gmail → "Gmail no está permitido. Usa el correo de tu empresa."
+- Hotmail → "Hotmail/Live no está permitido. Usa el correo de tu empresa."
+- Outlook → "Outlook.com no está permitido. Usa el correo de tu empresa."
+- Yahoo → "Yahoo no está permitido. Usa el correo de tu empresa."
+
+## UI requerida
+
+- Input de texto (type="email")
+- Badge de estado (válido / no válido)
+- Checklist en dos columnas:
+  - Columna izquierda: reglas de formato (1-4)
+  - Columna derecha: reglas de dominio empresarial (5-8)
+- Cada ítem con ícono ○ neutral / ✓ ok / ✗ error
+- Caja de mensaje dinámico al pie
+
+## API pública del componente
+
+Props:
+- onChange(value: string, isValid: boolean)
+- placeholder?: string
+- className?: string
+
+Exportar como componente default: <BusinessEmailInput />

@@ -1,0 +1,64 @@
+REGLAS EMAIL PERSONAL
+
+Crea un validador de correo personal (persona natural) como componente React.
+
+## Extensión permitida
+Solo .com
+
+## Proveedores personales aceptados
+
+const PERSONAL_PROVIDERS = {
+  Gmail:      ['gmail.com', 'googlemail.com'],
+  Hotmail:    ['hotmail.com','hotmail.es','hotmail.co.uk','hotmail.fr','hotmail.it','hotmail.de','live.com','live.es','live.co.uk','live.fr','msn.com'],
+  Outlook:    ['outlook.com','outlook.es','outlook.co.uk','outlook.fr','outlook.it','outlook.de'],
+  Yahoo:      ['yahoo.com','yahoo.es','yahoo.co.uk','yahoo.fr','yahoo.com.mx','yahoo.com.ar'],
+  iCloud:     ['icloud.com','me.com','mac.com'],
+  ProtonMail: ['protonmail.com','protonmail.ch','pm.me'],
+  Zoho:       ['zoho.com','zohomail.com'],
+  GMX:        ['gmx.com','gmx.net','gmx.de'],
+  AOL:        ['aol.com','aim.com'],
+  Yandex:     ['yandex.com','yandex.ru'],
+};
+
+## Reglas de formato
+
+1. Contiene exactamente un @
+2. Usuario válido antes del @ → /^[a-zA-Z0-9._%+\-]+$/ sin puntos al inicio/fin
+3. Dominio con al menos 2 caracteres antes del punto → /^[a-zA-Z0-9\-]+$/
+4. Extensión debe ser exactamente: com
+
+## Reglas de proveedor
+
+5. El dominio completo debe estar en PERSONAL_PROVIDERS
+6. Si no coincide → rechazar como dominio corporativo o desconocido
+
+## Mensajes de error por regla
+
+- Sin @ → "Falta el símbolo @."
+- Usuario inválido → "El usuario antes del @ contiene caracteres inválidos."
+- Dominio inválido → "El dominio no tiene un formato válido."
+- TLD no permitido → "Solo se permite la extensión .com."
+- Proveedor no reconocido → "Este dominio no corresponde a un proveedor personal conocido."
+
+## Estados del resultado
+
+- Válido → "Correo personal válido · {NombreProveedor}" (verde)
+- Inválido → "No válido" (rojo) + mensaje de error
+
+## UI requerida
+
+- Input de texto
+- Badge de estado (incluye nombre del proveedor cuando es válido)
+- Checklist en dos columnas:
+  - Izquierda: reglas de formato (1–4)
+  - Derecha: "Proveedor personal reconocido" y "No es dominio corporativo propio"
+- Caja de mensaje dinámico al pie
+
+## API pública
+
+Props:
+- onChange(value: string, isValid: boolean, provider: string | null)
+- placeholder?: string
+- className?: string
+
+Exportar como componente default: <PersonalEmailInput />

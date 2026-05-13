@@ -1,0 +1,170 @@
+
+<style>
+#email-input {
+  width: 100%;
+  font-size: 16px;
+  padding: 10px 14px;
+  box-sizing: border-box;
+  border-radius: var(--border-radius-md);
+  border: 1.5px solid var(--color-border-secondary);
+  background: var(--color-background-primary);
+  color: var(--color-text-primary);
+  font-family: var(--font-mono);
+  outline: none;
+  transition: border-color 0.2s;
+}
+#email-input:focus { border-color: var(--color-border-primary); }
+.rule-row {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 13px; color: var(--color-text-secondary);
+  padding: 4px 0; transition: color 0.2s;
+}
+.rule-row.ok { color: var(--color-text-success); }
+.rule-row.fail { color: var(--color-text-danger); }
+.rule-row .icon { font-size: 15px; flex-shrink: 0; }
+.badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 14px; border-radius: var(--border-radius-md);
+  font-size: 13px; font-weight: 500; transition: all 0.3s;
+}
+</style>
+
+<h2 class="sr-only">Validador de email empresarial con extensiones permitidas .com, .org y .pe</h2>
+
+<div style="padding: 1.5rem 0;">
+
+  <div style="margin-bottom: 1.25rem;">
+    <input type="email" id="email-input" placeholder="tucorreo@tuempresa.com" autocomplete="off" />
+  </div>
+
+  <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 1.5rem;">
+    <span style="font-size: 13px; color: var(--color-text-secondary);">Estado:</span>
+    <span class="badge" id="status-badge" style="background: var(--color-background-secondary); color: var(--color-text-secondary);">
+      <i class="ti ti-mail" aria-hidden="true"></i> Esperando email…
+    </span>
+  </div>
+
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.5rem; margin-bottom: 1.25rem;">
+    <div>
+      <p style="font-size: 12px; font-weight: 500; color: var(--color-text-secondary); margin: 0 0 6px; text-transform: uppercase; letter-spacing: 0.06em;">Formato</p>
+      <div class="rule-row" id="r-at"><i class="ti ti-circle-dashed icon"></i> Contiene @</div>
+      <div class="rule-row" id="r-local"><i class="ti ti-circle-dashed icon"></i> Usuario válido antes del @</div>
+      <div class="rule-row" id="r-domain"><i class="ti ti-circle-dashed icon"></i> Dominio válido</div>
+      <div class="rule-row" id="r-tld"><i class="ti ti-circle-dashed icon"></i> Extensión .com, .org o .pe</div>
+    </div>
+    <div>
+      <p style="font-size: 12px; font-weight: 500; color: var(--color-text-secondary); margin: 0 0 6px; text-transform: uppercase; letter-spacing: 0.06em;">Dominio empresarial</p>
+      <div class="rule-row" id="r-nogmail"><i class="ti ti-circle-dashed icon"></i> No es Gmail</div>
+      <div class="rule-row" id="r-nohotmail"><i class="ti ti-circle-dashed icon"></i> No es Hotmail</div>
+      <div class="rule-row" id="r-nooutlook"><i class="ti ti-circle-dashed icon"></i> No es Outlook</div>
+      <div class="rule-row" id="r-noyahoo"><i class="ti ti-circle-dashed icon"></i> No es Yahoo</div>
+    </div>
+  </div>
+
+  <div id="tip-box" style="padding: 10px 14px; border-radius: var(--border-radius-md); background: var(--color-background-secondary); font-size: 13px; color: var(--color-text-secondary); display: none;">
+    <i class="ti ti-info-circle" aria-hidden="true" style="margin-right: 6px;"></i><span id="tip-text"></span>
+  </div>
+
+</div>
+
+<script>
+const FREE_GMAIL   = ['gmail.com','googlemail.com'];
+const FREE_HOTMAIL = ['hotmail.com','hotmail.es','hotmail.co.uk','hotmail.fr','hotmail.it','hotmail.de','live.com','live.es','live.co.uk','live.fr','msn.com'];
+const FREE_OUTLOOK = ['outlook.com','outlook.es','outlook.co.uk','outlook.fr','outlook.it','outlook.de'];
+const FREE_YAHOO   = ['yahoo.com','yahoo.es','yahoo.co.uk','yahoo.fr','yahoo.com.mx','yahoo.com.ar'];
+const ALLOWED_TLDS = ['com','org','pe'];
+
+function setRule(id, state) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const icon = el.querySelector('.icon');
+  el.classList.remove('ok','fail');
+  if (state === 'ok') {
+    el.classList.add('ok');
+    icon.className = 'ti ti-circle-check icon';
+  } else if (state === 'fail') {
+    el.classList.add('fail');
+    icon.className = 'ti ti-circle-x icon';
+  } else {
+    icon.className = 'ti ti-circle-dashed icon';
+  }
+}
+
+function reset() {
+  ['r-at','r-local','r-domain','r-tld','r-nogmail','r-nohotmail','r-nooutlook','r-noyahoo']
+    .forEach(id => setRule(id, 'neutral'));
+  const badge = document.getElementById('status-badge');
+  badge.innerHTML = '<i class="ti ti-mail" aria-hidden="true"></i> Esperando email…';
+  badge.style.background = 'var(--color-background-secondary)';
+  badge.style.color = 'var(--color-text-secondary)';
+  document.getElementById('tip-box').style.display = 'none';
+}
+
+document.getElementById('email-input').addEventListener('input', function() {
+  const val = this.value.trim();
+  if (!val) { reset(); return; }
+
+  const atIdx = val.indexOf('@');
+  const hasAt = atIdx > 0 && atIdx === val.lastIndexOf('@');
+  setRule('r-at', hasAt ? 'ok' : 'fail');
+
+  const local = hasAt ? val.slice(0, atIdx) : '';
+  const rest  = hasAt ? val.slice(atIdx + 1) : '';
+
+  const validLocal = local.length >= 1 && /^[a-zA-Z0-9._%+\-]+$/.test(local) && !/^\.|\.$/.test(local);
+  setRule('r-local', hasAt ? (validLocal ? 'ok' : 'fail') : 'neutral');
+
+  const dotIdx = rest.lastIndexOf('.');
+  const hasDomain = dotIdx > 0 && dotIdx < rest.length - 1;
+  const domainPart = hasDomain ? rest.slice(0, dotIdx) : rest;
+  const validDomain = domainPart.length >= 2 && /^[a-zA-Z0-9\-]+$/.test(domainPart);
+  setRule('r-domain', hasAt ? (validDomain ? 'ok' : 'fail') : 'neutral');
+
+  const tld = hasDomain ? rest.slice(dotIdx + 1).toLowerCase() : '';
+  const validTld = ALLOWED_TLDS.includes(tld);
+  setRule('r-tld', hasAt ? (validTld ? 'ok' : 'fail') : 'neutral');
+
+  const domain = rest.toLowerCase();
+  const noGmail   = !FREE_GMAIL.includes(domain);
+  const noHotmail = !FREE_HOTMAIL.includes(domain);
+  const noOutlook = !FREE_OUTLOOK.includes(domain);
+  const noYahoo   = !FREE_YAHOO.includes(domain);
+
+  setRule('r-nogmail',   hasAt ? (noGmail   ? 'ok' : 'fail') : 'neutral');
+  setRule('r-nohotmail', hasAt ? (noHotmail ? 'ok' : 'fail') : 'neutral');
+  setRule('r-nooutlook', hasAt ? (noOutlook ? 'ok' : 'fail') : 'neutral');
+  setRule('r-noyahoo',   hasAt ? (noYahoo   ? 'ok' : 'fail') : 'neutral');
+
+  const allFormat   = hasAt && validLocal && validDomain && validTld;
+  const allBusiness = noGmail && noHotmail && noOutlook && noYahoo;
+  const isValid     = allFormat && allBusiness;
+
+  const badge  = document.getElementById('status-badge');
+  const tip    = document.getElementById('tip-box');
+  const tipTxt = document.getElementById('tip-text');
+  tip.style.display = 'block';
+
+  if (isValid) {
+    badge.innerHTML = '<i class="ti ti-circle-check" aria-hidden="true"></i> Email empresarial válido';
+    badge.style.background = 'var(--color-background-success)';
+    badge.style.color = 'var(--color-text-success)';
+    tipTxt.textContent = 'Este correo pertenece a un dominio corporativo propio.';
+    tip.style.background = 'var(--color-background-success)';
+  } else {
+    badge.innerHTML = '<i class="ti ti-circle-x" aria-hidden="true"></i> No válido';
+    badge.style.background = 'var(--color-background-danger)';
+    badge.style.color = 'var(--color-text-danger)';
+    tip.style.background = 'var(--color-background-secondary)';
+
+    if (!hasAt)          tipTxt.textContent = 'Falta el símbolo @.';
+    else if (!validLocal)  tipTxt.textContent = 'El usuario antes del @ contiene caracteres inválidos.';
+    else if (!validDomain) tipTxt.textContent = 'El dominio no tiene un formato válido (ej: empresa.com).';
+    else if (!validTld)    tipTxt.textContent = 'Solo se permiten extensiones .com, .org o .pe.';
+    else if (!noGmail)     tipTxt.textContent = 'Gmail no está permitido. Usa el correo de tu empresa.';
+    else if (!noHotmail)   tipTxt.textContent = 'Hotmail/Live no está permitido. Usa el correo de tu empresa.';
+    else if (!noOutlook)   tipTxt.textContent = 'Outlook.com no está permitido. Usa el correo de tu empresa.';
+    else if (!noYahoo)     tipTxt.textContent = 'Yahoo no está permitido. Usa el correo de tu empresa.';
+    else                   tipTxt.textContent = 'Revisa el formato del email.';
+  }
+});
+</script>
